@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Base de Datos I — UTN FRVM | Fundamentos de Bases de Datos Relacionales</title>
+  <style>
+    /* ==========================================================================
+       VARIABLES DE DISEÑO Y PALETA INSTITUCIONAL / ACADÉMICA
+       ========================================================================== */
+    :root {
+      --bg-body: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --bg-code: #0f172a;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --brand-navy: #0f172a;
+      --brand-blue: #1e3a8a;
+      --brand-accent: #0284c7;
+      --brand-accent-light: #e0f2fe;
+      --border-color: #e2e8f0;
+      --success-bg: #ecfdf5;
+      --success-border: #10b981;
+      --warning-bg: #fffbeb;
+      --warning-border: #f59e0b;
+      --sidebar-width: 290px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', Consolas, Monaco, monospace;
+    }
+
+    /* ==========================================================================
+       RESET Y CONFIGURACIÓN BASE
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: var(--brand-accent);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    a:hover {
+      color: var(--brand-blue);
+      text-decoration: underline;
+    }
+
+    /* ==========================================================================
+       BARRA DE NAVEGACIÓN SUPERIOR MÓVIL
+       ========================================================================== */
+    .mobile-topbar {
+      display: none;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: var(--brand-navy);
+      color: #ffffff;
+      padding: 0.85rem 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-md);
+    }
+
+    .mobile-brand {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mobile-brand strong {
+      font-size: 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .mobile-brand span {
+      font-size: 0.75rem;
+      color: #94a3b8;
+    }
+
+    .menu-toggle {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       LAYOUT PRINCIPAL (SIDEBAR FIJO + CONTENIDO)
+       ========================================================================== */
+    .app-layout {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--sidebar-width);
+      height: 100vh;
+      background: var(--brand-navy);
+      color: #e2e8f0;
+      overflow-y: auto;
+      padding: 1.75rem 1.25rem;
+      border-right: 1px solid #1e293b;
+      z-index: 900;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-header {
+      padding-bottom: 1.25rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .utn-badge {
+      display: inline-block;
+      background: rgba(2, 132, 199, 0.22);
+      color: #38bdf8;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border-radius: 999px;
+      margin-bottom: 0.65rem;
+    }
+
+    .sidebar-header h2 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    .sidebar-header p {
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-top: 0.3rem;
+    }
+
+    .sidebar-logo-box {
+      background: transparent;
+      padding: 0.25rem 0;
+      margin-bottom: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      width: 100%;
+    }
+
+    .sidebar-logo-box svg {
+      height: 44px;
+      width: auto;
+      max-width: 100%;
+      display: block;
+    }
+
+    .hero-logo-banner {
+      display: flex;
+      align-items: center;
+      background: transparent;
+      padding: 0;
+      margin-bottom: 1.5rem;
+      width: 100%;
+    }
+
+    .hero-logo-banner svg {
+      height: 58px;
+      width: auto;
+      max-width: 100%;
+      display: block;
+    }
+
+    .footer-logo-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      padding: 0;
+      margin-bottom: 1rem;
+      max-width: 100%;
+    }
+
+    .footer-logo-box svg {
+      height: 44px;
+      width: auto;
+      max-width: 100%;
+      display: block;
+    }
+
+    .nav-group-title {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      font-weight: 700;
+      margin: 1rem 0 0.5rem 0.5rem;
+    }
+
+    .nav-list {
+      list-style: none;
+    }
+
+    .nav-list li {
+      margin-bottom: 0.25rem;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      color: #cbd5e1;
+      font-size: 0.86rem;
+      font-weight: 500;
+      line-height: 1.35;
+      transition: all 0.2s ease;
+      text-decoration: none !important;
+    }
+
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .nav-link.active {
+      background: var(--brand-accent);
+      color: #ffffff;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.35);
+    }
+
+    .nav-num {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      opacity: 0.8;
+      margin-top: 0.1rem;
+    }
+
+    .nav-sublist {
+      list-style: none;
+      margin-left: 1.45rem;
+      margin-top: 0.2rem;
+      margin-bottom: 0.4rem;
+      border-left: 1px solid rgba(255, 255, 255, 0.12);
+      padding-left: 0.65rem;
+    }
+
+    .nav-sublist a {
+      display: block;
+      padding: 0.28rem 0.4rem;
+      font-size: 0.79rem;
+      color: #94a3b8;
+      border-radius: 6px;
+      text-decoration: none !important;
+    }
+
+    .nav-sublist a:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    /* ==========================================================================
+       CONTENEDOR PRINCIPAL DE CONTENIDO
+       ========================================================================== */
+    .main-content {
+      margin-left: var(--sidebar-width);
+      flex: 1;
+      max-width: 100%;
+    }
+
+    /* Hero Section */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #0369a1 100%);
+      color: #ffffff;
+      padding: 4rem 3rem 3.5rem;
+      border-bottom: 4px solid #38bdf8;
+    }
+
+    .hero-inner {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #e0f2fe;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.85rem, 3.5vw, 2.75rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-subtitle {
+      font-size: clamp(1.05rem, 2vw, 1.3rem);
+      font-weight: 600;
+      color: #7dd3fc;
+      margin-bottom: 1.15rem;
+    }
+
+    .hero-desc {
+      font-size: 1.05rem;
+      color: #e2e8f0;
+      max-width: 780px;
+      line-height: 1.65;
+    }
+
+    /* Contenedor de Secciones */
+    .content-container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 2.5rem 2.5rem 5rem;
+    }
+
+    .study-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem;
+      margin-bottom: 2.5rem;
+      box-shadow: var(--shadow-sm);
+      scroll-margin-top: 1.5rem;
+    }
+
+    .section-header {
+      border-bottom: 2px solid var(--bg-subtle);
+      padding-bottom: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--brand-accent);
+      background: var(--brand-accent-light);
+      padding: 0.2rem 0.65rem;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    .section-header h2 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--brand-navy);
+      letter-spacing: -0.015em;
+    }
+
+    h3 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--brand-blue);
+      margin-top: 2rem;
+      margin-bottom: 0.85rem;
+      scroll-margin-top: 1.5rem;
+    }
+
+    h3:first-of-type {
+      margin-top: 0.5rem;
+    }
+
+    h4 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-top: 1.25rem;
+      margin-bottom: 0.5rem;
+    }
+
+    p {
+      margin-bottom: 1rem;
+      color: var(--text-secondary);
+    }
+
+    ul, ol {
+      margin-left: 1.4rem;
+      margin-bottom: 1.25rem;
+      color: var(--text-secondary);
+    }
+
+    li {
+      margin-bottom: 0.45rem;
+    }
+
+    li strong {
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================================
+       TARJETAS, CALLOUTS Y GRILLAS
+       ========================================================================== */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+      margin: 1.5rem 0;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.15rem;
+      margin: 1.5rem 0;
+    }
+
+    .info-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .info-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .info-card-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--brand-navy);
+      margin-bottom: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .info-card p:last-child {
+      margin-bottom: 0;
+      font-size: 0.93rem;
+    }
+
+    .callout {
+      border-left: 4px solid var(--brand-accent);
+      background: #f0f9ff;
+      padding: 1.15rem 1.35rem;
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      margin: 1.5rem 0;
+    }
+
+    .callout.academic {
+      border-left-color: var(--brand-blue);
+      background: #eef2ff;
+    }
+
+    .callout.success {
+      border-left-color: var(--success-border);
+      background: var(--success-bg);
+    }
+
+    .callout.warning {
+      border-left-color: var(--warning-border);
+      background: var(--warning-bg);
+    }
+
+    .callout-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--brand-navy);
+      margin-bottom: 0.35rem;
+      display: block;
+    }
+
+    .callout p:last-child {
+      margin-bottom: 0;
+      font-size: 0.94rem;
+    }
+
+    /* ==========================================================================
+       CONTENEDORES DE DIAGRAMAS SVG
+       ========================================================================== */
+    .diagram-box {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin: 1.75rem 0;
+      text-align: center;
+      box-shadow: inset 0 0 0 1px #f8fafc;
+    }
+
+    .diagram-box svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .diagram-caption {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 0.85rem;
+      font-style: italic;
+    }
+
+    /* ==========================================================================
+       BLOQUES DE CÓDIGO SQL CON RESALTADO DE SINTAXIS
+       ========================================================================== */
+    .code-wrapper {
+      background: var(--bg-code);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin: 1.5rem 0;
+      border: 1px solid #1e293b;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .code-header {
+      background: #1e293b;
+      color: #94a3b8;
+      padding: 0.55rem 1rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #334155;
+    }
+
+    .code-lang {
+      color: #38bdf8;
+      font-weight: 700;
+    }
+
+    pre {
+      padding: 1.15rem 1.25rem;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    .sql-kw { color: #38bdf8; font-weight: 600; }
+    .sql-type { color: #a78bfa; }
+    .sql-str { color: #34d399; }
+    .sql-num { color: #fbbf24; }
+    .sql-com { color: #64748b; font-style: italic; }
+    .sql-fn { color: #f472b6; }
+
+    code.inline-code {
+      font-family: var(--font-mono);
+      font-size: 0.86em;
+      background: #e2e8f0;
+      color: #0f172a;
+      padding: 0.15rem 0.4rem;
+      border-radius: 5px;
+    }
+
+    /* ==========================================================================
+       TABLAS ACADÉMICAS COMPARATIVAS
+       ========================================================================== */
+    .table-responsive {
+      overflow-x: auto;
+      margin: 1.5rem 0;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-color);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.92rem;
+    }
+
+    thead {
+      background: var(--brand-navy);
+      color: #ffffff;
+    }
+
+    th, td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    th {
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+
+    tbody tr:hover {
+      background: #f1f5f9;
+    }
+
+    /* ==========================================================================
+       TARJETAS DE BIBLIOGRAFÍA Y ENLACES
+       ========================================================================== */
+    .bib-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-left: 4px solid var(--brand-blue);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+    }
+
+    .bib-type {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--brand-accent);
+      margin-bottom: 0.35rem;
+    }
+
+    .bib-title {
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--brand-navy);
+      margin-bottom: 0.35rem;
+    }
+
+    .bib-authors {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-bottom: 0.65rem;
+    }
+
+    .bib-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 0.5rem;
+    }
+
+    /* ==========================================================================
+       BOTÓN FLOTANTE VOLVER ARRIBA Y PIE DE PÁGINA
+       ========================================================================== */
+    .back-to-top {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--brand-blue);
+      color: #ffffff;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      font-weight: bold;
+      box-shadow: var(--shadow-md);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.2s ease;
+      z-index: 800;
+      text-decoration: none !important;
+    }
+
+    .back-to-top.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .back-to-top:hover {
+      transform: translateY(-3px);
+      background: var(--brand-accent);
+      color: #ffffff;
+    }
+
+    footer {
+      background: var(--brand-navy);
+      color: #94a3b8;
+      padding: 2.5rem 2rem;
+      text-align: center;
+      font-size: 0.88rem;
+      border-top: 1px solid #1e293b;
+    }
+
+    footer strong {
+      color: #ffffff;
+    }
+
+    /* ==========================================================================
+       ADAPTABILIDAD RESPONSIVA (MÓVIL Y TABLET)
+       ========================================================================== */
+    @media (max-width: 960px) {
+      .mobile-topbar {
+        display: flex;
+      }
+
+      .sidebar {
+        transform: translateX(-100%);
+        top: 58px;
+        height: calc(100vh - 58px);
+        width: 280px;
+      }
+
+      .sidebar.open {
+        transform: translateX(0);
+      }
+
+      .main-content {
+        margin-left: 0;
+      }
+
+      .hero {
+        padding: 2.5rem 1.5rem;
+      }
+
+      .content-container {
+        padding: 1.5rem 1rem 4rem;
+      }
+
+      .study-section {
+        padding: 1.5rem 1.25rem;
+      }
+    }
+  </style>
+</head>
+<body id="top">
+
+  <!-- Barra Superior Responsiva (visible en móviles/tablets) -->
+  <header class="mobile-topbar">
+    <div class="mobile-brand">
+      <strong>Base de Datos I</strong>
+      <span>UTN FRVM — Tecnicatura Univ. en Programación</span>
+    </div>
+    <button class="menu-toggle" id="menuToggle" aria-label="Abrir índice de contenidos">☰ Temario</button>
+  </header>
+
+  <div class="app-layout">
+    <!-- Barra Lateral de Navegación -->
+    <aside class="sidebar" id="sidebar" aria-label="Índice de la asignatura">
+      <div class="sidebar-header">
+        <div class="sidebar-logo-box" aria-label="Logo Institucional UTN Facultad Regional Villa María">
+          <svg viewBox="0 0 840 130" preserveAspectRatio="xMinYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UTN Facultad Regional Villa María">
+            <!-- Siglas UTN -->
+            <text x="6" y="102" font-family="'Montserrat', 'Inter', 'Arial Black', sans-serif" font-weight="900" font-size="104" fill="#ffffff" letter-spacing="-2">UTN</text>
+            <!-- Cuadrado Naranja Institucional -->
+            <rect x="248" y="17" width="96" height="96" fill="#f5a623"/>
+            <!-- Isotipo UTN en blanco -->
+            <g stroke="#ffffff" stroke-width="9.5" stroke-linecap="butt" fill="none">
+              <line x1="296" y1="30" x2="296" y2="100"/>
+              <line x1="262" y1="65" x2="330" y2="65"/>
+              <path d="M 270 31 A 26 26 0 0 0 322 31"/>
+              <path d="M 270 99 A 26 26 0 0 1 322 99"/>
+            </g>
+            <!-- Texto Institucional -->
+            <text x="364" y="59" font-family="'Montserrat', 'Inter', 'Arial', sans-serif" font-weight="800" font-size="37" fill="#ffffff" letter-spacing="0.5">FACULTAD REGIONAL</text>
+            <text x="364" y="103" font-family="'Montserrat', 'Inter', 'Arial', sans-serif" font-weight="800" font-size="37" fill="#ffffff" letter-spacing="0.5">VILLA MARÍA</text>
+          </svg>
+        </div>
+        <h2>Base de Datos I</h2>
+        <p>Tecnicatura Universitaria en Programación<br>Guía Teórico-Conceptual</p>
+      </div>
+
+      <div class="nav-group-title">Programa Analítico</div>
+      <ul class="nav-list">
+        <li>
+          <a href="#sec-introduccion" class="nav-link active">
+            <span class="nav-num">01</span>
+            <span>Introducción a las Bases de Datos</span>
+          </a>
+          <ul class="nav-sublist">
+            <li><a href="#sub-sbd">Sistema de Base de Datos</a></li>
+            <li><a href="#sub-bd">¿Qué es una Base de Datos?</a></li>
+            <li><a href="#sub-ventajas">Ventajas frente a archivos</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-sgbd" class="nav-link">
+            <span class="nav-num">02</span>
+            <span>Sistemas Gestores (SGBD / DBMS)</span>
+          </a>
+        </li>
+        <li>
+          <a href="#sec-lenguajes" class="nav-link">
+            <span class="nav-num">03</span>
+            <span>Lenguajes: LDD y LMD</span>
+          </a>
+          <ul class="nav-sublist">
+            <li><a href="#sub-ldd">Definición de Datos (LDD)</a></li>
+            <li><a href="#sub-lmd">Manipulación de Datos (LMD)</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-integridad" class="nav-link">
+            <span class="nav-num">04</span>
+            <span>Restricciones de Integridad</span>
+          </a>
+        </li>
+        <li>
+          <a href="#sec-distribuido" class="nav-link">
+            <span class="nav-num">05</span>
+            <span>Procesamiento Distribuido y Cliente-Servidor</span>
+          </a>
+        </li>
+        <li>
+          <a href="#sec-usuarios-dba" class="nav-link">
+            <span class="nav-num">06</span>
+            <span>Usuarios de BD y el DBA</span>
+          </a>
+        </li>
+        <li>
+          <a href="#sec-independencia" class="nav-link">
+            <span class="nav-num">07</span>
+            <span>La Independencia de los Datos</span>
+          </a>
+          <ul class="nav-sublist">
+            <li><a href="#sub-ansi-sparc">Arquitectura ANSI/SPARC</a></li>
+            <li><a href="#sub-ind-fisica">Independencia Física</a></li>
+            <li><a href="#sub-ind-logica">Independencia Lógica</a></li>
+          </ul>
+        </li>
+        <li>
+          <a href="#sec-bibliografia" class="nav-link">
+            <span class="nav-num">08</span>
+            <span>Bibliografía y Fuentes Confiables</span>
+          </a>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Contenido Principal -->
+    <main class="main-content">
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="hero-inner">
+          <div class="hero-logo-banner">
+            <svg viewBox="0 0 840 130" preserveAspectRatio="xMinYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UTN Facultad Regional Villa María">
+              <!-- Siglas UTN -->
+              <text x="6" y="102" font-family="'Montserrat', 'Inter', 'Arial Black', sans-serif" font-weight="900" font-size="104" fill="#ffffff" letter-spacing="-2">UTN</text>
+              <!-- Cuadrado Naranja Institucional -->
+              <rect x="248" y="17" width="96" height="96" fill="#f5a623"/>
+              <!-- Isotipo UTN en blanco -->
+              <g stroke="#ffffff" stroke-width="9.5" stroke-linecap="butt" fill="none">
+                <line x1="296" y1="30" x2="296" y2="100"/>
+                <line x1="262" y1="65" x2="330" y2="65"/>
+                <path d="M 270 31 A 26 26 0 0 0 322 31"/>
+                <path d="M 270 99 A 26 26 0 0 1 322 99"/>
+              </g>
+              <!-- Texto Institucional -->
+              <text x="364" y="59" font-family="'Montserrat', 'Inter', 'Arial', sans-serif" font-weight="800" font-size="37" fill="#ffffff" letter-spacing="0.5">FACULTAD REGIONAL</text>
+              <text x="364" y="103" font-family="'Montserrat', 'Inter', 'Arial', sans-serif" font-weight="800" font-size="37" fill="#ffffff" letter-spacing="0.5">VILLA MARÍA</text>
+            </svg>
+          </div>
+          <div class="hero-meta">
+            <span class="hero-pill">Tecnicatura Universitaria en Programación</span>
+            <span class="hero-pill">Asignatura: Base de Datos I</span>
+            <span class="hero-pill">Modelo Relacional</span>
+          </div>
+          <h1>Base de Datos I — Tecnicatura Universitaria en Programación</h1>
+          <div class="hero-subtitle">Fundamentos de los Sistemas de Bases de Datos Relacionales</div>
+          <p class="hero-desc">
+            Síntesis académica integral sobre la arquitectura, componentes, lenguajes formales (LDD/LMD), restricciones de integridad, modelos de distribución, roles administrativos e independencia de datos bajo el paradigma relacional formulado por Edgar F. Codd.
+          </p>
+        </div>
+      </section>
+
+      <div class="content-container">
+
+        <!-- ====================================================================
+             SECCIÓN 1: INTRODUCCIÓN A LAS BASES DE DATOS
+             ==================================================================== -->
+        <article id="sec-introduccion" class="study-section">
+          <div class="section-header">
+            <span class="section-tag">Unidad 01 · Fundamentos</span>
+            <h2>1. Introducción a las Bases de Datos</h2>
+          </div>
+
+          <h3 id="sub-sbd">1.1. ¿Qué es un Sistema de Base de Datos (SBD)?</h3>
+          <p>
+            Siguiendo la definición clásica establecida por <strong>C. J. Date</strong> en su obra <em>An Introduction to Database Systems</em>, un <strong>Sistema de Base de Datos (SBD)</strong> es esencialmente un sistema computarizado para llevar registros (un archivador electrónico) cuya finalidad general es almacenar información y permitir a los usuarios recuperar y actualizar dicha información bajo demanda.
+          </p>
+          <p>
+            Desde una perspectiva de ingeniería de sistemas, un SBD no es únicamente el conjunto de archivos almacenados en disco, sino un ecosistema sociotécnico integrado por <strong>cuatro componentes fundamentales</strong> que interactúan de manera coordinada:
+          </p>
+
+          <div class="grid-2">
+            <div class="info-card">
+              <div class="info-card-title">1. Datos (Data)</div>
+              <p>Constituyen el núcleo del sistema. En entornos organizacionales multiusuario, los datos deben ser <strong>integrados</strong> (unificación de archivos antes dispersos, eliminando redundancia innecesaria) y <strong>compartidos</strong> (múltiples usuarios y aplicaciones pueden acceder concurrentemente al mismo dato con distintos propósitos).</p>
+            </div>
+            <div class="info-card">
+              <div class="info-card-title">2. Hardware</div>
+              <p>Comprende los dispositivos físicos de almacenamiento secundario (discos SSD/NVMe, arreglos RAID, SAN) donde residen los datos de manera persistente, junto con los procesadores (CPU), memoria principal (RAM) utilizada para buffers y cachés, y canales de E/S que sustentan la ejecución del motor.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-card-title">3. Software (SGBD / DBMS)</div>
+              <p>Entre los datos físicos y los usuarios existe una capa de software fundamental: el <strong>Sistema Gestor de Bases de Datos</strong>. Este protege a los usuarios de los detalles de representación a nivel de hardware y provee interfaces declarativas para definir, consultar y administrar la información.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-card-title">4. Usuarios</div>
+              <p>Incluye a todas las personas que interactúan con el sistema desde distintos niveles de responsabilidad: programadores de aplicaciones, usuarios finales (paramétricos y sofisticados), diseñadores de bases de datos y el Administrador de la Base de Datos (DBA).</p>
+            </div>
+          </div>
+
+          <!-- Diagrama SVG: Arquitectura de un Sistema de Base de Datos -->
+          <div class="diagram-box">
+            <svg viewBox="0 0 820 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de componentes de un Sistema de Base de Datos">
+              <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+                </marker>
+              </defs>
+              <!-- Fondo -->
+              <rect x="5" y="5" width="810" height="300" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+              
+              <!-- Capa Usuarios -->
+              <rect x="40" y="25" width="740" height="58" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+              <text x="410" y="48" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#0f172a">USUARIOS Y APLICACIONES</text>
+              <text x="410" y="68" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#334155">Usuarios Finales · Programadores de Aplicaciones · Analistas · Administrador (DBA)</text>
+
+              <!-- Flechas Usuarios <-> SGBD -->
+              <line x1="250" y1="83" x2="250" y2="115" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+              <line x1="570" y1="83" x2="570" y2="115" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+              <text x="410" y="104" text-anchor="middle" font-family="monospace" font-size="11" fill="#0369a1">Consultas SQL (LDD / LMD) y Respuestas</text>
+
+              <!-- Capa SGBD -->
+              <rect x="40" y="118" width="740" height="72" rx="8" fill="#1e3a8a" stroke="#0f172a" stroke-width="1.5"/>
+              <text x="410" y="146" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#ffffff">SISTEMA GESTOR DE BASES DE DATOS (SGBD / DBMS)</text>
+              <text x="410" y="168" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#bae6fd">Procesador de Consultas · Gestor de Transacciones (ACID) · Control de Concurrencia · Seguridad e Integridad</text>
+
+              <!-- Flechas SGBD <-> Almacenamiento -->
+              <line x1="250" y1="190" x2="250" y2="222" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+              <line x1="570" y1="190" x2="570" y2="222" stroke="#0284c7" stroke-width="2" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
+              <text x="410" y="211" text-anchor="middle" font-family="monospace" font-size="11" fill="#0369a1">Operaciones de E/S de Bloques y Páginas</text>
+
+              <!-- Capa Almacenamiento -->
+              <rect x="40" y="225" width="355" height="62" rx="8" fill="#0f172a"/>
+              <text x="217" y="250" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="bold" fill="#38bdf8">CATÁLOGO DEL SISTEMA (METADATOS)</text>
+              <text x="217" y="270" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#cbd5e1">Esquemas, tablas, índices, restricciones, permisos</text>
+
+              <rect x="425" y="225" width="355" height="62" rx="8" fill="#0f172a"/>
+              <text x="602" y="250" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="bold" fill="#34d399">BASE DE DATOS ALMACENADA</text>
+              <text x="602" y="270" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#cbd5e1">Archivos de datos persistentes, índices y logs (WAL)</text>
+            </svg>
+            <div class="diagram-caption">Figura 1.1: Interacción entre los componentes de un Sistema de Base de Datos (basado en Elmasri & Navathe / C.J. Date).</div>
+          </div>
+
+          <h3 id="sub-bd">1.2. ¿Qué es una Base de Datos (BD)?</h3>
+          <p>
+            De acuerdo con <strong>Connolly & Begg</strong> (<em>Database Systems: A Practical Approach to Design, Implementation, and Management</em>), una <strong>Base de Datos</strong> se define formalmente como:
+          </p>
+          <div class="callout academic">
+            <span class="callout-title">Definición Formal de Base de Datos</span>
+            <p>
+              «Una colección compartida de datos lógicamente relacionados y una descripción de estos datos (metadatos), diseñada para satisfacer las necesidades de información de una organización.»
+            </p>
+          </div>
+          <p>
+            Para comprender con rigor esta definición, es indispensable distinguir tres conceptos clave dentro de la ingeniería de información:
+          </p>
+          <ul>
+            <li><strong>Dato:</strong> Representación simbólica (numérica, alfabética, booleana, temporal) de un atributo o variable de una entidad del mundo real (ej.: <code class="inline-code">"42150890"</code> o <code class="inline-code">"2026-03-15"</code>). Por sí solo carece de contexto semántico.</li>
+            <li><strong>Información:</strong> Conjunto de datos procesados, estructurados y contextualizados que poseen significado y valor para la toma de decisiones (ej.: <em>"El alumno con legajo 42150890 aprobó Base de Datos I el 15/03/2026"</em>).</li>
+            <li><strong>Metadatos (Catálogo del Sistema o Diccionario de Datos):</strong> Son «datos acerca de los datos». Describen la estructura lógica y física de la base de datos: nombres de tablas, tipos de datos de columnas, restricciones de integridad, índices y privilegios. Esta propiedad hace que una base de datos sea <strong>autodescriptiva</strong>.</li>
+          </ul>
+
+          <h3 id="sub-ventajas">1.3. Ventajas de una Base de Datos frente a los Sistemas de Archivos Tradicionales</h3>
+          <p>
+            Históricamente, las organizaciones gestionaban su información mediante <strong>sistemas de procesamiento de archivos</strong> aislados, donde cada departamento poseía sus propios programas (en COBOL, C, etc.) y sus propios archivos planos. Ese enfoque generaba aislamiento de datos, duplicación masiva e incompatibilidad de formatos. El enfoque de Bases de Datos resuelve estas limitaciones aportando ventajas estructurales:
+          </p>
+
+          <!-- Diagrama SVG: Sistemas de Archivos vs Enfoque de Bases de Datos -->
+          <div class="diagram-box">
+            <svg viewBox="0 0 820 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparativa visual entre Sistemas de Archivos Tradicionales y Enfoque de Bases de Datos">
+              <defs>
+                <marker id="adv-arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626" />
+                </marker>
+                <marker id="adv-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+                </marker>
+              </defs>
+              <rect x="5" y="5" width="810" height="300" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+              <!-- Panel Izquierdo: Sistemas de Archivos Tradicionales -->
+              <rect x="22" y="20" width="375" height="270" rx="10" fill="#ffffff" stroke="#fecaca" stroke-width="1.5"/>
+              <rect x="22" y="20" width="375" height="34" rx="8" fill="#fef2f2"/>
+              <text x="209" y="42" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="bold" fill="#991b1b">SISTEMAS DE ARCHIVOS TRADICIONALES (Silos)</text>
+
+              <!-- App y Archivo 1 -->
+              <rect x="42" y="70" width="145" height="42" rx="6" fill="#f1f5f9" stroke="#94a3b8"/>
+              <text x="114" y="88" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1e293b">Depto. Alumnado</text>
+              <text x="114" y="103" text-anchor="middle" font-family="monospace" font-size="10" fill="#475569">App_Notas.exe</text>
+              <line x1="187" y1="91" x2="225" y2="91" stroke="#dc2626" stroke-width="1.8" marker-end="url(#adv-arrow-red)"/>
+              <rect x="230" y="70" width="148" height="42" rx="6" fill="#fee2e2" stroke="#ef4444"/>
+              <text x="304" y="88" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="bold" fill="#991b1b">alumnos_notas.dat</text>
+              <text x="304" y="103" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#b91c1c">DNI, Nombre, Dir...</text>
+
+              <!-- App y Archivo 2 -->
+              <rect x="42" y="130" width="145" height="42" rx="6" fill="#f1f5f9" stroke="#94a3b8"/>
+              <text x="114" y="148" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1e293b">Depto. Biblioteca</text>
+              <text x="114" y="163" text-anchor="middle" font-family="monospace" font-size="10" fill="#475569">App_Libros.cob</text>
+              <line x1="187" y1="151" x2="225" y2="151" stroke="#dc2626" stroke-width="1.8" marker-end="url(#adv-arrow-red)"/>
+              <rect x="230" y="130" width="148" height="42" rx="6" fill="#fee2e2" stroke="#ef4444"/>
+              <text x="304" y="148" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="bold" fill="#991b1b">socios_biblio.csv</text>
+              <text x="304" y="163" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#b91c1c">DNI, Nombre, Dir...</text>
+
+              <!-- App y Archivo 3 -->
+              <rect x="42" y="190" width="145" height="42" rx="6" fill="#f1f5f9" stroke="#94a3b8"/>
+              <text x="114" y="208" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#1e293b">Depto. Tesorería</text>
+              <text x="114" y="223" text-anchor="middle" font-family="monospace" font-size="10" fill="#475569">App_Pagos.c</text>
+              <line x1="187" y1="211" x2="225" y2="211" stroke="#dc2626" stroke-width="1.8" marker-end="url(#adv-arrow-red)"/>
+              <rect x="230" y="190" width="148" height="42" rx="6" fill="#fee2e2" stroke="#ef4444"/>
+              <text x="304" y="208" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="bold" fill="#991b1b">pagos_alu.txt</text>
+              <text x="304" y="223" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#b91c1c">DNI, Nombre, Dir...</text>
+
+              <text x="209" y="262" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#b91c1c">⚠ Redundancia e Inconsistencia de Datos</text>
+              <text x="209" y="278" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#64748b">Datos duplicados y aislados en múltiples formatos</text>
+
+              <!-- Panel Derecho: Enfoque de Bases de Datos -->
+              <rect x="418" y="20" width="380" height="270" rx="10" fill="#ffffff" stroke="#bae6fd" stroke-width="1.5"/>
+              <rect x="418" y="20" width="380" height="34" rx="8" fill="#e0f2fe"/>
+              <text x="608" y="42" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="bold" fill="#0369a1">ENFOQUE DE BASES DE DATOS (Integrado)</text>
+
+              <!-- 3 Apps -->
+              <rect x="438" y="70" width="115" height="42" rx="6" fill="#f1f5f9" stroke="#0284c7"/>
+              <text x="495" y="88" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#0f172a">Alumnado</text>
+              <text x="495" y="103" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#334155">Vista Académica</text>
+
+              <rect x="438" y="130" width="115" height="42" rx="6" fill="#f1f5f9" stroke="#0284c7"/>
+              <text x="495" y="148" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#0f172a">Biblioteca</text>
+              <text x="495" y="163" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#334155">Vista Préstamos</text>
+
+              <rect x="438" y="190" width="115" height="42" rx="6" fill="#f1f5f9" stroke="#0284c7"/>
+              <text x="495" y="208" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#0f172a">Tesorería</text>
+              <text x="495" y="223" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#334155">Vista Aranceles</text>
+
+              <!-- SGBD Central -->
+              <rect x="588" y="82" width="66" height="138" rx="8" fill="#1e3a8a"/>
+              <text x="621" y="146" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#ffffff" transform="rotate(-90 621 151)">SGBD / RDBMS</text>
+
+              <!-- Flechas Apps <-> SGBD -->
+              <line x1="555" y1="91" x2="585" y2="115" stroke="#0284c7" stroke-width="1.8" marker-end="url(#adv-arrow-blue)"/>
+              <line x1="555" y1="151" x2="585" y2="151" stroke="#0284c7" stroke-width="1.8" marker-end="url(#adv-arrow-blue)"/>
+              <line x1="555" y1="211" x2="585" y2="187" stroke="#0284c7" stroke-width="1.8" marker-end="url(#adv-arrow-blue)"/>
+
+              <!-- Flecha SGBD <-> BD -->
+              <line x1="656" y1="151" x2="682" y2="151" stroke="#0284c7" stroke-width="2" marker-end="url(#adv-arrow-blue)" marker-start="url(#adv-arrow-blue)"/>
+
+              <!-- BD Única -->
+              <rect x="685" y="82" width="96" height="138" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="733" y="128" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#38bdf8">Base de</text>
+              <text x="733" y="144" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#38bdf8">Datos</text>
+              <text x="733" y="160" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#38bdf8">Única</text>
+              <text x="733" y="182" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#94a3b8">Normalizada</text>
+              <text x="733" y="196" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#94a3b8">y Consistente</text>
+
+              <text x="608" y="262" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#059669">✓ Integración, Consistencia y Compartición</text>
+              <text x="608" y="278" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#64748b">Un solo repositorio lógico con control concurrente</text>
+            </svg>
+            <div class="diagram-caption">Figura 1.2: Evolución desde el procesamiento de archivos aislados hacia el enfoque integrado de Bases de Datos.</div>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Dimensión</th>
+                  <th>Sistemas de Archivos Tradicionales</th>
+                  <th>Enfoque de Bases de Datos Relacionales</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Control de Redundancia</strong></td>
+                  <td>Cada área duplica los mismos datos en archivos separados, desperdiciando almacenamiento.</td>
+                  <td>Integración lógica mediante normalización; se elimina la redundancia innecesaria y se controla la duplicación mínima requerida por rendimiento.</td>
+                </tr>
+                <tr>
+                  <td><strong>Consistencia de Datos</strong></td>
+                  <td>Actualizar un dato en un archivo deja copias desactualizadas en otros (anomalías de actualización).</td>
+                  <td>Al almacenarse un hecho en un único lugar lógico, cualquier actualización se refleja inmediatamente para todos los usuarios.</td>
+                </tr>
+                <tr>
+                  <td><strong>Compartición y Concurrencia</strong></td>
+                  <td>Acceso exclusivo por archivo o bloqueos rudimentarios que impiden el trabajo simultáneo.</td>
+                  <td>Múltiples usuarios y aplicaciones operan simultáneamente mediante protocolos de control de concurrencia (bloqueos granulares, MVCC).</td>
+                </tr>
+                <tr>
+                  <td><strong>Integridad y Validación</strong></td>
+                  <td>Las reglas de negocio están dispersas y duplicadas dentro del código fuente de cada programa.</td>
+                  <td>Las restricciones de integridad se declaran de forma centralizada en el esquema y el SGBD las hace cumplir invariablemente.</td>
+                </tr>
+                <tr>
+                  <td><strong>Seguridad y Autorización</strong></td>
+                  <td>Limitada a permisos básicos del sistema operativo a nivel de archivo completo.</td>
+                  <td>Control granular por usuario/rol a nivel de base de datos, tabla, vista e incluso columna u operación (<code class="inline-code">SELECT</code>, <code class="inline-code">UPDATE</code>).</td>
+                </tr>
+                <tr>
+                  <td><strong>Respaldo y Recuperación</strong></td>
+                  <td>Si falla el sistema durante una escritura, los archivos pueden quedar corruptos e inconsistentes.</td>
+                  <td>Soporte transaccional <strong>ACID</strong> (Atomicidad, Consistencia, Aislamiento, Durabilidad) y registros de bitácora (WAL) para recuperación ante fallos.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+
+        <!-- ====================================================================
+             SECCIÓN 2: SISTEMAS GESTORES DE BASES DE DATOS (SGBD / DBMS)
+             ==================================================================== -->
+        <article id="sec-sgbd" class="study-section">
+          <div class="section-header">
+            <span class="section-tag">Unidad 02 · Arquitectura de Software</span>
+            <h2>2. Sistemas Gestores de Bases de Datos (SGBD o DBMS)</h2>
+          </div>
+
+          <p>
+            Un <strong>Sistema Gestor de Bases de Datos (SGBD)</strong> —en inglés <em>Database Management System (DBMS)</em>— es un conjunto complejo de programas de software de propósito general que permite a los usuarios <strong>definir, construir, manipular y compartir</strong> bases de datos entre diversos usuarios y aplicaciones.
+          </p>
+          <p>
+            Actúa como una <strong>capa intermedia de abstracción</strong> entre las aplicaciones de usuario y los archivos físicos almacenados en el sistema operativo, ocultando la complejidad de cómo se estructuran los bloques en disco, cómo se gestionan los índices B+Tree o cómo se sincronizan los hilos concurrentes.
+          </p>
+
+          <!-- Diagrama SVG: Arquitectura Interna de un SGBD -->
+          <div class="diagram-box">
+            <svg viewBox="0 0 820 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de la arquitectura interna y módulos de un Sistema Gestor de Bases de Datos">
+              <defs>
+                <marker id="dbms-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+                </marker>
+              </defs>
+              <rect x="5" y="5" width="810" height="320" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+              <!-- Entrada superior -->
+              <rect x="60" y="20" width="210" height="40" rx="7" fill="#e0f2fe" stroke="#0284c7"/>
+              <text x="165" y="44" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#0f172a">Sentencias LDD (DBA)</text>
+
+              <rect x="305" y="20" width="210" height="40" rx="7" fill="#e0f2fe" stroke="#0284c7"/>
+              <text x="410" y="44" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#0f172a">Consultas LMD (Usuarios)</text>
+
+              <rect x="550" y="20" width="210" height="40" rx="7" fill="#e0f2fe" stroke="#0284c7"/>
+              <text x="655" y="44" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#0f172a">Apps / Transacciones</text>
+
+              <line x1="165" y1="60" x2="165" y2="88" stroke="#0284c7" stroke-width="1.8" marker-end="url(#dbms-arrow)"/>
+              <line x1="410" y1="60" x2="410" y2="88" stroke="#0284c7" stroke-width="1.8" marker-end="url(#dbms-arrow)"/>
+              <line x1="655" y1="60" x2="655" y2="88" stroke="#0284c7" stroke-width="1.8" marker-end="url(#dbms-arrow)"/>
+
+              <!-- Contenedor SGBD -->
+              <rect x="35" y="90" width="750" height="145" rx="10" fill="#1e3a8a" stroke="#0f172a" stroke-width="2"/>
+              <text x="410" y="112" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#7dd3fc" letter-spacing="1">MÓDULOS INTERNOS DEL SGBD (DBMS)</text>
+
+              <!-- Módulo 1: Compilador LDD -->
+              <rect x="55" y="124" width="215" height="44" rx="6" fill="#ffffff"/>
+              <text x="162" y="143" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#0f172a">Compilador de LDD</text>
+              <text x="162" y="159" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#475569">Valida y registra esquemas</text>
+
+              <!-- Módulo 2: Procesador y Optimizador -->
+              <rect x="295" y="124" width="230" height="44" rx="6" fill="#ffffff"/>
+              <text x="410" y="143" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#0f172a">Procesador y Optimizador SQL</text>
+              <text x="410" y="159" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#475569">Genera plan de ejecución óptimo</text>
+
+              <!-- Módulo 3: Gestor de Transacciones -->
+              <rect x="550" y="124" width="215" height="44" rx="6" fill="#ffffff"/>
+              <text x="657" y="143" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#0f172a">Gestor de Transacciones</text>
+              <text x="657" y="159" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#475569">ACID, Concurrencia y Locks</text>
+
+              <!-- Módulo 4: Gestor de Almacenamiento y Buffer -->
+              <rect x="55" y="178" width="710" height="44" rx="6" fill="#0369a1" stroke="#38bdf8"/>
+              <text x="410" y="198" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#ffffff">Gestor de Almacenamiento, Memoria Buffer y Recuperación (WAL)</text>
+              <text x="410" y="213" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#e0f2fe">Administra páginas en RAM, acceso a índices B+Tree y escritura segura en disco</text>
+
+              <!-- Flechas inferiores -->
+              <line x1="215" y1="235" x2="215" y2="258" stroke="#0284c7" stroke-width="2" marker-end="url(#dbms-arrow)" marker-start="url(#dbms-arrow)"/>
+              <line x1="605" y1="235" x2="605" y2="258" stroke="#0284c7" stroke-width="2" marker-end="url(#dbms-arrow)" marker-start="url(#dbms-arrow)"/>
+
+              <!-- Disco: Catálogo y Datos -->
+              <rect x="55" y="260" width="335" height="48" rx="8" fill="#0f172a"/>
+              <text x="222" y="281" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#38bdf8">Diccionario de Datos (Catálogo)</text>
+              <text x="222" y="297" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#cbd5e1">Metadatos, estadísticas y privilegios</text>
+
+              <rect x="430" y="260" width="335" height="48" rx="8" fill="#0f172a"/>
+              <text x="597" y="281" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#34d399">Archivos de Datos, Índices y Logs</text>
+              <text x="597" y="297" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#cbd5e1">Almacenamiento persistente en bloques</text>
+            </svg>
+            <div class="diagram-caption">Figura 2.1: Arquitectura interna de un SGBD relacional y flujo entre compilación, optimización, transacciones y almacenamiento.</div>
+          </div>
+
+          <h3>2.1. Funciones Esenciales de un SGBD</h3>
+          <p>
+            Tanto <strong>Edgar F. Codd</strong> (en sus célebres <em>12 Reglas de Codd</em>) como <strong>Connolly & Begg</strong> identifican un conjunto de servicios imprescindibles que todo SGBD relacional moderno debe proveer:
+          </p>
+
+          <div class="grid-2">
+            <div class="info-card">
+              <div class="info-card-title">1. Almacenamiento, Recuperación y Actualización</div>
+              <p>Capacidad de almacenar datos en dispositivos persistentes y permitir su recuperación y modificación eficiente, ocultando al usuario la organización física interna.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-card-title">2. Catálogo Accesible al Usuario</div>
+              <p>Mantenimiento de un Diccionario de Datos (metadatos) que describe todos los objetos de la BD y que puede ser consultado mediante el mismo lenguaje de consulta (ej. <code class="inline-code">INFORMATION_SCHEMA</code>).</p>
+            </div>
+            <div class="info-card">
+              <div class="info-card-title">3. Soporte de Transacciones (ACID)</div>
+              <p>Mecanismo que garantiza que todas las operaciones dentro de una unidad lógica de trabajo (transacción) se ejecuten completamente o no se ejecuten en absoluto.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-card-title">4. Servicios de Control de Concurrencia</div>
+              <p>Asegura que la base de datos se actualice correctamente cuando múltiples usuarios realizan operaciones simultáneas, evitando problemas como la <em>actualización perdida</em> o la <em>lectura sucia</em>.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-card-title">5. Servicios de Recuperación ante Fallos</div>
+              <p>Mecanismos para restaurar la base de datos a un estado consistente previo tras un corte de energía, fallo de hardware, caída del sistema operativo o error de software.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-card-title">6. Servicios de Autorización y Seguridad</div>
+              <p>Garantiza que únicamente los usuarios autenticados y debidamente autorizados puedan acceder a los datos o ejecutar determinadas operaciones sobre el esquema.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-card-title">7. Soporte para Comunicación de Datos</div>
+              <p>Integración nativa con protocolos de red (TCP/IP) para recibir peticiones de clientes remotos, monitores de teleprocesamiento y servidores de aplicaciones.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-card-title">8. Servicios de Integridad</div>
+              <p>Garantiza que tanto los datos almacenados como los cambios realizados sobre ellos cumplan en todo momento con las reglas semánticas y restricciones definidas.</p>
+            </div>
+          </div>
+
+          <h3>2.2. Ejemplos de SGBD Relacionales (RDBMS) de Referencia</h3>
+          <ul>
+            <li><strong>PostgreSQL:</strong> SGBD objeto-relacional de código abierto reconocido por su estricto cumplimiento del estándar ANSI/ISO SQL, extensibilidad y control de concurrencia multiversión (MVCC). <a href="https://www.postgresql.org/docs/" target="_blank" rel="noopener noreferrer">Documentación Oficial de PostgreSQL ↗</a></li>
+            <li><strong>MySQL / MariaDB:</strong> Motores relacionales ampliamente desplegados en arquitecturas web y aplicaciones empresariales, con soporte transaccional mediante el motor InnoDB. <a href="https://dev.mysql.com/doc/" target="_blank" rel="noopener noreferrer">Manual de Referencia de MySQL ↗</a></li>
+            <li><strong>Oracle Database:</strong> Sistema gestor comercial de gama empresarial orientado a cargas de trabajo críticas de alta disponibilidad y procesamiento analítico/transaccional masivo. <a href="https://docs.oracle.com/en/database/" target="_blank" rel="noopener noreferrer">Documentación de Oracle Database ↗</a></li>
+            <li><strong>Microsoft SQL Server:</strong> RDBMS empresarial integrado con el ecosistema Windows/Linux y herramientas de inteligencia de negocios (BI). <a href="https://learn.microsoft.com/es-es/sql/sql-server/" target="_blank" rel="noopener noreferrer">Documentación de SQL Server ↗</a></li>
+          </ul>
+        </article>
+
+        <!-- ====================================================================
+             SECCIÓN 3: LENGUAJES DE BASES DE DATOS (LDD Y LMD)
+             ==================================================================== -->
+        <article id="sec-lenguajes" class="study-section">
+          <div class="section-header">
+            <span class="section-tag">Unidad 03 · Lenguajes Formales y SQL</span>
+            <h2>3. Lenguajes de Bases de Datos (LDD y LMD)</h2>
+          </div>
+
+          <p>
+            Un SGBD proporciona lenguajes especializados para especificar la estructura de la base de datos y para expresar consultas y actualizaciones. En la práctica relacional moderna, el lenguaje estándar <strong>SQL (Structured Query Language)</strong> integra estas capacidades en sublenguajes bien diferenciados.
+          </p>
+
+          <!-- Diagrama SVG: Contraste LDD (Esquema) vs LMD (Instancias) -->
+          <div class="diagram-box">
+            <svg viewBox="0 0 820 275" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama comparativo del alcance del LDD sobre el Esquema y del LMD sobre las Instancias">
+              <defs>
+                <marker id="lang-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+                </marker>
+              </defs>
+              <rect x="5" y="5" width="810" height="265" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+              <!-- Izquierda: LDD -->
+              <rect x="25" y="22" width="365" height="230" rx="10" fill="#ffffff" stroke="#1e3a8a" stroke-width="1.5"/>
+              <rect x="25" y="22" width="365" height="36" rx="8" fill="#1e3a8a"/>
+              <text x="207" y="45" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="bold" fill="#ffffff">LDD (DDL) → Opera sobre el ESQUEMA</text>
+
+              <rect x="55" y="72" width="305" height="38" rx="6" fill="#eff6ff" stroke="#3b82f6"/>
+              <text x="207" y="95" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="bold" fill="#1e3a8a">CREATE · ALTER · DROP · TRUNCATE</text>
+
+              <line x1="207" y1="112" x2="207" y2="140" stroke="#0284c7" stroke-width="2" marker-end="url(#lang-arrow)"/>
+              <text x="285" y="130" font-family="sans-serif" font-size="10" fill="#0369a1">Define estructura</text>
+
+              <rect x="55" y="144" width="305" height="90" rx="7" fill="#0f172a"/>
+              <text x="207" y="166" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#38bdf8">CATÁLOGO / METADATOS (Intensión)</text>
+              <text x="75" y="188" font-family="monospace" font-size="10.5" fill="#e2e8f0">• Tabla: ESTUDIANTES</text>
+              <text x="75" y="205" font-family="monospace" font-size="10.5" fill="#e2e8f0">• Columnas: legajo (INT PK), nombre</text>
+              <text x="75" y="222" font-family="monospace" font-size="10.5" fill="#e2e8f0">• Reglas: NOT NULL, FK, CHECK</text>
+
+              <!-- Derecha: LMD -->
+              <rect x="430" y="22" width="365" height="230" rx="10" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+              <rect x="430" y="22" width="365" height="36" rx="8" fill="#0284c7"/>
+              <text x="612" y="45" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="bold" fill="#ffffff">LMD (DML) → Opera sobre las INSTANCIAS</text>
+
+              <rect x="460" y="72" width="305" height="38" rx="6" fill="#ecfdf5" stroke="#10b981"/>
+              <text x="612" y="95" text-anchor="middle" font-family="monospace" font-size="11.5" font-weight="bold" fill="#065f46">SELECT · INSERT · UPDATE · DELETE</text>
+
+              <line x1="612" y1="112" x2="612" y2="140" stroke="#0284c7" stroke-width="2" marker-end="url(#lang-arrow)"/>
+              <text x="690" y="130" font-family="sans-serif" font-size="10" fill="#0369a1">Manipula tuplas</text>
+
+              <!-- Mini tabla de filas -->
+              <rect x="460" y="144" width="305" height="90" rx="7" fill="#f8fafc" stroke="#94a3b8"/>
+              <rect x="460" y="144" width="305" height="24" rx="5" fill="#cbd5e1"/>
+              <text x="515" y="160" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="bold" fill="#0f172a">legajo</text>
+              <text x="615" y="160" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="bold" fill="#0f172a">apellido</text>
+              <text x="715" y="160" text-anchor="middle" font-family="monospace" font-size="10.5" font-weight="bold" fill="#0f172a">carrera</text>
+
+              <text x="515" y="185" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#334155">15420</text>
+              <text x="615" y="185" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#334155">Gómez</text>
+              <text x="715" y="185" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#334155">ISI</text>
+              <line x1="460" y1="194" x2="765" y2="194" stroke="#e2e8f0"/>
+
+              <text x="515" y="213" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#334155">15891</text>
+              <text x="615" y="213" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#334155">Fernández</text>
+              <text x="715" y="213" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#334155">ISI</text>
+              <text x="612" y="229" text-anchor="middle" font-family="sans-serif" font-size="9.5" fill="#64748b">(Extensión: conjunto de registros en un instante t)</text>
+            </svg>
+            <div class="diagram-caption">Figura 3.1: Distinción conceptual entre la definición del esquema (intensión) mediante LDD y la manipulación de instancias (extensión) mediante LMD.</div>
+          </div>
+
+          <h3 id="sub-ldd">3.1. Lenguaje de Definición de Datos (LDD / DDL)</h3>
+          <p>
+            El <strong>Lenguaje de Definición de Datos (LDD)</strong> —en inglés <em>Data Definition Language (DDL)</em>— es utilizado por el diseñador de bases de datos y el DBA para <strong>especificar el esquema conceptual y, en cierta medida, el esquema interno</strong>.
+          </p>
+          <p>
+            Las sentencias LDD no manipulan registros individuales de negocio, sino que definen la estructura de los contenedores de datos: tablas (relaciones), atributos (columnas), dominios (tipos de datos), claves primarias y foráneas, vistas, índices y restricciones de integridad. El compilador de LDD procesa estas sentencias y almacena las definiciones resultantes en el <strong>Catálogo del Sistema (Diccionario de Datos)</strong>.
+          </p>
+          <ul>
+            <li><code class="inline-code">CREATE</code>: Crea nuevos objetos en la base de datos (<code class="inline-code">CREATE DATABASE</code>, <code class="inline-code">CREATE TABLE</code>, <code class="inline-code">CREATE VIEW</code>, <code class="inline-code">CREATE INDEX</code>).</li>
+            <li><code class="inline-code">ALTER</code>: Modifica la estructura de un objeto existente sin destruirlo (agregar o eliminar columnas, modificar restricciones).</li>
+            <li><code class="inline-code">DROP</code>: Elimina de forma permanente la definición y los datos de un objeto del esquema.</li>
+            <li><code class="inline-code">TRUNCATE</code>: Elimina todas las tuplas (filas) de una tabla de manera rápida liberando el espacio asignado, pero conservando su estructura intacta en el catálogo.</li>
+          </ul>
+
+          <div class="code-wrapper">
+            <div class="code-header">
+              <span>Ejemplo Académico — Creación y Alteración de Esquema (UTN FRVM)</span>
+              <span class="code-lang">SQL · LDD (DDL)</span>
+            </div>
+            <pre><code><span class="sql-com">-- Definición de la tabla CARRERAS</span>
+<span class="sql-kw">CREATE TABLE</span> carreras (
+    id_carrera   <span class="sql-type">INT</span> <span class="sql-kw">PRIMARY KEY</span>,
+    nombre       <span class="sql-type">VARCHAR</span>(<span class="sql-num">100</span>) <span class="sql-kw">NOT NULL UNIQUE</span>,
+    duracion_anios <span class="sql-type">INT</span> <span class="sql-kw">DEFAULT</span> <span class="sql-num">5</span> <span class="sql-kw">CHECK</span> (duracion_anios > <span class="sql-num">0</span>)
+);
+
+<span class="sql-com">-- Definición de la tabla ESTUDIANTES con restricciones de integridad</span>
+<span class="sql-kw">CREATE TABLE</span> estudiantes (
+    legajo       <span class="sql-type">INT</span> <span class="sql-kw">PRIMARY KEY</span>,
+    dni          <span class="sql-type">VARCHAR</span>(<span class="sql-num">12</span>) <span class="sql-kw">NOT NULL UNIQUE</span>,
+    apellido     <span class="sql-type">VARCHAR</span>(<span class="sql-num">60</span>) <span class="sql-kw">NOT NULL</span>,
+    nombre       <span class="sql-type">VARCHAR</span>(<span class="sql-num">60</span>) <span class="sql-kw">NOT NULL</span>,
+    id_carrera   <span class="sql-type">INT</span> <span class="sql-kw">NOT NULL</span>,
+    <span class="sql-kw">CONSTRAINT</span> fk_estudiante_carrera
+        <span class="sql-kw">FOREIGN KEY</span> (id_carrera) <span class="sql-kw">REFERENCES</span> carreras(id_carrera)
+        <span class="sql-kw">ON DELETE RESTRICT ON UPDATE CASCADE</span>
+);
+
+<span class="sql-com">-- Modificación estructural del esquema mediante ALTER</span>
+<span class="sql-kw">ALTER TABLE</span> estudiantes <span class="sql-kw">ADD COLUMN</span> email_institucional <span class="sql-type">VARCHAR</span>(<span class="sql-num">120</span>);</code></pre>
+          </div>
+
+          <h3 id="sub-lmd">3.2. Lenguaje de Manipulación de Datos (LMD / DML)</h3>
+          <p>
+            El <strong>Lenguaje de Manipulación de Datos (LMD)</strong> —en inglés <em>Data Manipulation Language (DML)</em>— permite a los usuarios y aplicaciones <strong>consultar, insertar, modificar y eliminar</strong> los datos almacenados en las instancias de la base de datos.
+          </p>
+          <p>
+            Desde el punto de vista teórico, los lenguajes LMD se clasifican en dos grandes familias según su paradigma de formulación:
+          </p>
+          <div class="grid-2">
+            <div class="info-card">
+              <div class="info-card-title">LMD Procedural (Imperativo)</div>
+              <p>Requiere que el usuario especifique <strong>qué datos</strong> necesita y <strong>cómo obtenerlos</strong> paso a paso mediante una secuencia de operaciones. El ejemplo formal por excelencia en el modelo relacional es el <strong>Álgebra Relacional</strong> (selección, proyección, unión, producto cartesiano, reunión/join).</p>
+            </div>
+            <div class="info-card">
+              <div class="info-card-title">LMD No Procedural (Declarativo)</div>
+              <p>Permite al usuario especificar únicamente <strong>qué datos</strong> desea obtener sin indicar el algoritmo o camino físico de acceso. El <strong>Optimizador de Consultas</strong> del SGBD traduce la petición al plan de ejecución más eficiente. Ejemplos: <strong>SQL</strong> y el <strong>Cálculo Relacional</strong>.</p>
+            </div>
+          </div>
+
+          <p>Las cuatro operaciones fundamentales del LMD en SQL son:</p>
+          <ul>
+            <li><code class="inline-code">SELECT</code>: Recupera tuplas que satisfacen determinadas condiciones de filtrado, proyección, agrupación y reunión.</li>
+            <li><code class="inline-code">INSERT</code>: Incorpora nuevas tuplas en una relación existente.</li>
+            <li><code class="inline-code">UPDATE</code>: Modifica los valores de uno o más atributos en tuplas existentes que cumplan un predicado.</li>
+            <li><code class="inline-code">DELETE</code>: Elimina tuplas de una relación manteniendo intacta la definición de la tabla.</li>
+          </ul>
+
+          <div class="code-wrapper">
+            <div class="code-header">
+              <span>Ejemplo Académico — Operaciones de Manipulación de Datos</span>
+              <span class="code-lang">SQL · LMD (DML)</span>
+            </div>
+            <pre><code><span class="sql-com">-- Inserción de registros (INSERT)</span>
+<span class="sql-kw">INSERT INTO</span> carreras (id_carrera, nombre, duracion_anios)
+<span class="sql-kw">VALUES</span> (<span class="sql-num">1</span>, <span class="sql-str">'Tecnicatura Universitaria en Programación'</span>, <span class="sql-num">2</span>);
+
+<span class="sql-kw">INSERT INTO</span> estudiantes (legajo, dni, apellido, nombre, id_carrera, email_institucional)
+<span class="sql-kw">VALUES</span> (<span class="sql-num">15420</span>, <span class="sql-str">'43120987'</span>, <span class="sql-str">'Gómez'</span>, <span class="sql-str">'Lucía'</span>, <span class="sql-num">1</span>, <span class="sql-str">'lgomez@alumnos.frvm.utn.edu.ar'</span>);
+
+<span class="sql-com">-- Consulta declarativa con reunión (SELECT + JOIN)</span>
+<span class="sql-kw">SELECT</span> e.legajo, e.apellido, e.nombre, c.nombre <span class="sql-kw">AS</span> carrera
+<span class="sql-kw">FROM</span> estudiantes e
+<span class="sql-kw">INNER JOIN</span> carreras c <span class="sql-kw">ON</span> e.id_carrera = c.id_carrera
+<span class="sql-kw">WHERE</span> c.id_carrera = <span class="sql-num">1</span>
+<span class="sql-kw">ORDER BY</span> e.apellido <span class="sql-kw">ASC</span>;
+
+<span class="sql-com">-- Actualización condicional (UPDATE)</span>
+<span class="sql-kw">UPDATE</span> estudiantes
+<span class="sql-kw">SET</span> email_institucional = <span class="sql-str">'lucia.gomez@frvm.utn.edu.ar'</span>
+<span class="sql-kw">WHERE</span> legajo = <span class="sql-num">15420</span>;
+
+<span class="sql-com">-- Eliminación condicional (DELETE)</span>
+<span class="sql-kw">DELETE FROM</span> estudiantes <span class="sql-kw">WHERE</span> legajo = <span class="sql-num">99999</span>;</code></pre>
+          </div>
+
+          <div class="callout">
+            <span class="callout-title">Sublenguajes Complementarios en SQL: DCL y TCL</span>
+            <p>
+              Además de LDD y LMD, el estándar SQL incluye el <strong>Lenguaje de Control de Datos (DCL)</strong> para gestionar permisos y privilegios (<code class="inline-code">GRANT</code>, <code class="inline-code">REVOKE</code>) y el <strong>Lenguaje de Control de Transacciones (TCL)</strong> para delimitar unidades atómicas de trabajo (<code class="inline-code">BEGIN</code>, <code class="inline-code">COMMIT</code>, <code class="inline-code">ROLLBACK</code>, <code class="inline-code">SAVEPOINT</code>).
+            </p>
+          </div>
+        </article>
+
+        <!-- ====================================================================
+             SECCIÓN 4: INTRODUCCIÓN A LAS RESTRICCIONES DE INTEGRIDAD
+             ==================================================================== -->
+        <article id="sec-integridad" class="study-section">
+          <div class="section-header">
+            <span class="section-tag">Unidad 04 · Calidad y Consistencia</span>
+            <h2>4. Introducción a las Restricciones de Integridad</h2>
+          </div>
+
+          <p>
+            La <strong>integridad de los datos</strong> se refiere a la exactitud, validez y consistencia de los datos almacenados en una base de datos a lo largo de todo su ciclo de vida. Las <strong>restricciones de integridad</strong> son reglas semánticas declaradas en el esquema relacional que impiden que usuarios autorizados introduzcan accidentalmente datos erróneos o inconsistentes mediante operaciones de inserción, actualización o borrado.
+          </p>
+          <p>
+            Para profundizar en los contenidos de <strong>Base de Datos I</strong> de la <strong>UTN FRVM</strong>, se detallan a continuación los artículos científicos fundacionales, los textos clásicos adoptados en la carrera y la documentación técnica oficial de referencia:
+          </p>
+
+          <div class="grid-2">
+            <div class="info-card">
+              <div class="info-card-title">1. Integridad de Entidad</div>
+              <p>Establece que en una relación base, <strong>ningún atributo que forme parte de la Clave Primaria (<code class="inline-code">PRIMARY KEY</code>) puede aceptar valores nulos (<code class="inline-code">NULL</code>)</strong> ni repetirse. Dado que la clave primaria identifica de manera unívoca cada tupla de la tabla, un valor nulo implicaría que una entidad no es identificable.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-card-title">2. Integridad Referencial</div>
+              <p>Asegura que si existe una <strong>Clave Foránea (<code class="inline-code">FOREIGN KEY</code>)</strong> en una relación hija, su valor debe coincidir con un valor existente de la Clave Primaria (o clave candidata) de la relación padre referenciada, o bien ser íntegramente <code class="inline-code">NULL</code> (si la relación es opcional).</p>
+            </div>
+            <div class="info-card">
+              <div class="info-card-title">3. Integridad de Dominio</div>
+              <p>Restringe los valores permitidos para cada atributo a un conjunto atómico y bien definido (dominio). Se implementa mediante tipos de datos estrictos (<code class="inline-code">INT</code>, <code class="inline-code">DATE</code>, <code class="inline-code">NUMERIC(10,2)</code>), obligatoriedad (<code class="inline-code">NOT NULL</code>), valores predeterminados (<code class="inline-code">DEFAULT</code>) y predicados lógicos (<code class="inline-code">CHECK (nota BETWEEN 1 AND 10)</code>).</p>
+            </div>
+            <div class="info-card">
+              <div class="info-card-title">4. Integridad de Unicidad (Claves Alternativas)</div>
+              <p>Garantiza que los valores de una columna o combinación de columnas que constituyen una <strong>clave candidata no elegida como primaria</strong> no se dupliquen entre distintas tuplas. En SQL se expresa mediante la cláusula <code class="inline-code">UNIQUE</code> (ej. número de DNI o correo institucional).</p>
+            </div>
+          </div>
+
+          <h4>Acciones Referenciales ante Borrado o Actualización en la Tabla Padre</h4>
+          <p>
+            Cuando se intenta eliminar o modificar la clave primaria de una tupla padre que posee registros hijos asociados, el SGBD aplica la política configurada en la clave foránea:
+          </p>
+          <ul>
+            <li><strong><code class="inline-code">RESTRICT</code> / <code class="inline-code">NO ACTION</code>:</strong> Rechaza la operación si existen tuplas dependientes en la tabla hija (comportamiento más seguro por defecto).</li>
+            <li><strong><code class="inline-code">CASCADE</code>:</strong> Propaga automáticamente la eliminación o actualización a todas las tuplas dependientes en la tabla hija.</li>
+            <li><strong><code class="inline-code">SET NULL</code>:</strong> Permite el borrado/actualización en el padre y asigna <code class="inline-code">NULL</code> a la clave foránea de los hijos (requiere que la columna acepte nulos).</li>
+            <li><strong><code class="inline-code">SET DEFAULT</code>:</strong> Asigna un valor por defecto previamente definido a la clave foránea de los registros dependientes.</li>
+          </ul>
+
+          <!-- Diagrama SVG: Integridad de Entidad y Referencial -->
+          <div class="diagram-box">
+            <svg viewBox="0 0 820 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de Integridad de Entidad y Referencial entre tablas ESTUDIANTES e INSCRIPCIONES">
+              <defs>
+                <marker id="fk-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+                </marker>
+              </defs>
+              <rect x="5" y="5" width="810" height="260" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+              <!-- Tabla Padre: ESTUDIANTES -->
+              <rect x="45" y="30" width="290" height="175" rx="8" fill="#ffffff" stroke="#1e3a8a" stroke-width="2"/>
+              <rect x="45" y="30" width="290" height="36" rx="6" fill="#1e3a8a"/>
+              <text x="190" y="53" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#ffffff">Tabla Padre: ESTUDIANTES</text>
+              
+              <!-- Filas Tabla Padre -->
+              <rect x="46" y="66" width="288" height="34" fill="#e0f2fe"/>
+              <text x="60" y="88" font-family="monospace" font-size="12" font-weight="bold" fill="#0f172a">PK  legajo : INT (NOT NULL)</text>
+              <line x1="45" y1="100" x2="335" y2="100" stroke="#cbd5e1"/>
+              <text x="60" y="122" font-family="monospace" font-size="12" fill="#334155">UQ  dni : VARCHAR(12)</text>
+              <line x1="45" y1="134" x2="335" y2="134" stroke="#cbd5e1"/>
+              <text x="60" y="156" font-family="monospace" font-size="12" fill="#334155">    apellido : VARCHAR(60)</text>
+              <line x1="45" y1="168" x2="335" y2="168" stroke="#cbd5e1"/>
+              <text x="60" y="190" font-family="monospace" font-size="12" fill="#334155">    nombre : VARCHAR(60)</text>
+
+              <!-- Tabla Hija: INSCRIPCIONES -->
+              <rect x="475" y="30" width="300" height="175" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+              <rect x="475" y="30" width="300" height="36" rx="6" fill="#0284c7"/>
+              <text x="625" y="53" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#ffffff">Tabla Hija: INSCRIPCIONES</text>
+
+              <!-- Filas Tabla Hija -->
+              <text x="490" y="88" font-family="monospace" font-size="12" font-weight="bold" fill="#0f172a">PK  id_inscripcion : INT</text>
+              <line x1="475" y1="100" x2="775" y2="100" stroke="#cbd5e1"/>
+              <rect x="476" y="100" width="298" height="34" fill="#fef3c7"/>
+              <text x="490" y="122" font-family="monospace" font-size="12" font-weight="bold" fill="#92400e">FK  legajo_est : INT</text>
+              <line x1="475" y1="134" x2="775" y2="134" stroke="#cbd5e1"/>
+              <text x="490" y="156" font-family="monospace" font-size="12" fill="#334155">    materia : VARCHAR(80)</text>
+              <line x1="475" y1="168" x2="775" y2="168" stroke="#cbd5e1"/>
+              <text x="490" y="190" font-family="monospace" font-size="12" fill="#334155">    nota_final : INT (CHECK 1..10)</text>
+
+              <!-- Flecha de Integridad Referencial -->
+              <path d="M 475 117 C 410 117, 405 83, 343 83" fill="none" stroke="#0284c7" stroke-width="2.5" marker-end="url(#fk-arrow)"/>
+              <rect x="352" y="128" width="108" height="36" rx="6" fill="#f0f9ff" stroke="#bae6fd"/>
+              <text x="406" y="144" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#0369a1">Integridad</text>
+              <text x="406" y="157" text-anchor="middle" font-family="sans-serif" font-size="10.5" font-weight="bold" fill="#0369a1">Referencial (1:N)</text>
+
+              <!-- Nota inferior -->
+              <text x="410" y="242" text-anchor="middle" font-family="sans-serif" font-size="11.5" fill="#475569">Todo valor en INSCRIPCIONES.legajo_est debe existir previamente en ESTUDIANTES.legajo (o ser NULL si es opcional).</text>
+            </svg>
+            <div class="diagram-caption">Figura 4.1: Representación de Clave Primaria (Integridad de Entidad), Clave Foránea (Integridad Referencial) y restricciones de Dominio/Unicidad.</div>
+          </div>
+        </article>
+
+        <!-- ====================================================================
+             SECCIÓN 5: PROCESAMIENTO DISTRIBUIDO Y ARQUITECTURA CLIENTE-SERVIDOR
+             ==================================================================== -->
+        <article id="sec-distribuido" class="study-section">
+          <div class="section-header">
+            <span class="section-tag">Unidad 05 · Topologías y Conectividad</span>
+            <h2>5. Procesamiento Distribuido y Arquitectura Cliente-Servidor</h2>
+          </div>
+
+          <h3>5.1. Procesamiento Distribuido y Bases de Datos Distribuidas (BDD)</h3>
+          <p>
+            El <strong>procesamiento distribuido</strong> implica que la capacidad de cómputo y el almacenamiento de datos no residen en un único nodo centralizado, sino que se distribuyen a través de múltiples computadoras (nodos o sitios) interconectadas mediante una red de comunicaciones.
+          </p>
+          <p>
+            Una <strong>Base de Datos Distribuida (BDD)</strong> es una colección de múltiples bases de datos lógicamente interrelacionadas, distribuidas sobre una red de computadoras y gestionadas por un <strong>SGBD Distribuido (DDBMS)</strong> que hace que la distribución sea transparente para los usuarios (<em>Transparencia de Distribución</em>).
+          </p>
+          <ul>
+            <li><strong>Fragmentación de Datos:</strong> Técnica mediante la cual una relación global se divide en subconjuntos lógicos para almacenarse en los nodos donde más se utilizan:
+              <ul>
+                <li><em>Fragmentación Horizontal:</em> Divide la tabla por filas (tuplas) según un predicado de selección (ej. alumnos de Villa María en el nodo Villa María y alumnos de Córdoba en el nodo Córdoba).</li>
+                <li><em>Fragmentación Vertical:</em> Divide la tabla por columnas (atributos), conservando en cada fragmento la Clave Primaria para permitir su posterior reconstrucción mediante reuniones (<code class="inline-code">JOIN</code>).</li>
+              </ul>
+            </li>
+            <li><strong>Replicación de Datos:</strong> Mantenimiento de copias sincronizadas de fragmentos o tablas completas en múltiples sitios para incrementar la <strong>disponibilidad</strong>, la <strong>tolerancia a fallos</strong> y el rendimiento de lectura local, a costa de una mayor complejidad en las escrituras (compromiso expresado por el <strong>Teorema CAP</strong> de Eric Brewer entre Consistencia, Disponibilidad y Tolerancia a Particiones).</li>
+          </ul>
+
+          <h3>5.2. Arquitectura Cliente-Servidor</h3>
+          <p>
+            La <strong>arquitectura Cliente-Servidor</strong> es el modelo predominante para implementar sistemas de bases de datos en red. Separa las responsabilidades de procesamiento entre dos roles bien definidos que se comunican mediante protocolos estándar (como TCP/IP y drivers ODBC, JDBC, ADO.NET o nativos):
+          </p>
+
+          <div class="grid-2">
+            <div class="info-card">
+              <div class="info-card-title">El Cliente (Frontend / Peticionario)</div>
+              <p>Ejecuta la interfaz de usuario (UI), realiza validaciones sintácticas ligeras de entrada, formula las peticiones en lenguaje SQL y presenta los conjuntos de resultados recibidos al usuario final.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-card-title">El Servidor de BD (Backend / Proveedor)</div>
+              <p>Aloja el motor SGBD. Recibe las sentencias SQL, valida permisos, compila y optimiza el plan de consulta, gestiona transacciones y bloqueos concurrentes, realiza la E/S sobre disco y devuelve únicamente las filas solicitadas (reduciendo drásticamente el tráfico de red respecto a los antiguos sistemas de archivos compartidos).</p>
+            </div>
+          </div>
+
+          <h4>Evolución: Arquitectura de 2 Capas vs. 3 Capas (N-Capas)</h4>
+          <p>
+            En una <strong>arquitectura de 2 capas</strong> (<em>Two-Tier</em>), el cliente se conecta directamente al servidor de base de datos, alojando la lógica de negocio tanto en el cliente (<em>cliente pesado / fat client</em>) como en procedimientos almacenados del SGBD. En cambio, en una <strong>arquitectura de 3 capas</strong> (<em>Three-Tier</em>), se introduce un <strong>Servidor de Aplicaciones</strong> intermedio que centraliza la lógica de negocio, la gestión de pools de conexiones, el cacheo y la seguridad, desacoplando al cliente web/móvil del motor de base de datos.
+          </p>
+
+          <!-- Diagrama SVG: Arquitectura 2 Capas vs 3 Capas -->
+          <div class="diagram-box">
+            <svg viewBox="0 0 820 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparación entre arquitectura Cliente-Servidor de 2 capas y 3 capas">
+              <defs>
+                <marker id="cs-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+                </marker>
+              </defs>
+              <rect x="5" y="5" width="810" height="280" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+              <!-- Panel Izquierdo: 2 Capas -->
+              <rect x="25" y="20" width="365" height="248" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+              <text x="207" y="46" text-anchor="middle" font-family="sans-serif" font-size="13.5" font-weight="bold" fill="#1e3a8a">ARQUITECTURA DE 2 CAPAS (Two-Tier)</text>
+
+              <rect x="65" y="68" width="285" height="54" rx="7" fill="#e0f2fe" stroke="#0284c7"/>
+              <text x="207" y="91" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0f172a">Capa 1: Cliente (Fat Client)</text>
+              <text x="207" y="109" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">Interfaz de Usuario + Lógica de Negocio</text>
+
+              <line x1="207" y1="125" x2="207" y2="175" stroke="#0284c7" stroke-width="2" marker-end="url(#cs-arrow)" marker-start="url(#cs-arrow)"/>
+              <text x="207" y="154" text-anchor="middle" font-family="monospace" font-size="10.5" fill="#0369a1">SQL directo (ODBC / JDBC)</text>
+
+              <rect x="65" y="180" width="285" height="62" rx="7" fill="#0f172a"/>
+              <text x="207" y="206" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#38bdf8">Capa 2: Servidor de Base de Datos</text>
+              <text x="207" y="225" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#cbd5e1">SGBD + Stored Procedures + Datos</text>
+
+              <!-- Panel Derecho: 3 Capas -->
+              <rect x="415" y="20" width="380" height="248" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+              <text x="605" y="46" text-anchor="middle" font-family="sans-serif" font-size="13.5" font-weight="bold" fill="#1e3a8a">ARQUITECTURA DE 3 CAPAS (Three-Tier)</text>
+
+              <rect x="455" y="62" width="300" height="42" rx="7" fill="#e0f2fe" stroke="#0284c7"/>
+              <text x="605" y="81" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#0f172a">Capa 1: Cliente Ligero (Navegador / App Móvil)</text>
+              <text x="605" y="96" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#334155">Capa de Presentación</text>
+
+              <line x1="605" y1="106" x2="605" y2="128" stroke="#0284c7" stroke-width="2" marker-end="url(#cs-arrow)" marker-start="url(#cs-arrow)"/>
+              <text x="692" y="121" font-family="monospace" font-size="10" fill="#0369a1">HTTPS / REST / JSON</text>
+
+              <rect x="455" y="131" width="300" height="46" rx="7" fill="#1e3a8a"/>
+              <text x="605" y="151" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#ffffff">Capa 2: Servidor de Aplicaciones (Middleware)</text>
+              <text x="605" y="167" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#bae6fd">Lógica de Negocio · Seguridad · Pool Conexiones</text>
+
+              <line x1="605" y1="179" x2="605" y2="201" stroke="#0284c7" stroke-width="2" marker-end="url(#cs-arrow)" marker-start="url(#cs-arrow)"/>
+              <text x="692" y="194" font-family="monospace" font-size="10" fill="#0369a1">SQL / ORM</text>
+
+              <rect x="455" y="204" width="300" height="46" rx="7" fill="#0f172a"/>
+              <text x="605" y="224" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#38bdf8">Capa 3: Servidor de Base de Datos (RDBMS)</text>
+              <text x="605" y="240" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#cbd5e1">Almacenamiento Persistente · Transacciones ACID</text>
+            </svg>
+            <div class="diagram-caption">Figura 5.1: Comparativa estructural entre arquitecturas Cliente-Servidor de dos capas y tres capas.</div>
+          </div>
+        </article>
+
+        <!-- ====================================================================
+             SECCIÓN 6: USUARIOS DE BD Y EL ADMINISTRADOR (DBA)
+             ==================================================================== -->
+        <article id="sec-usuarios-dba" class="study-section">
+          <div class="section-header">
+            <span class="section-tag">Unidad 06 · Actores y Gobernanza</span>
+            <h2>6. Usuarios de Base de Datos y el Administrador (DBA)</h2>
+          </div>
+
+          <h3>6.1. Clasificación de los Usuarios de Base de Datos</h3>
+          <p>
+            Siguiendo la taxonomía propuesta por <strong>Silberschatz, Korth & Sudarshan</strong> (<em>Database System Concepts</em>) y <strong>Elmasri & Navathe</strong>, las personas que interactúan con un sistema de base de datos se clasifican según su perfil técnico y su modo de acceso:
+          </p>
+
+          <div class="grid-2">
+            <div class="info-card">
+              <div class="info-card-title">1. Usuarios Finales Ingenuos o Paramétricos</div>
+              <p>Constituyen la fracción más numerosa. Interactúan con el sistema invocando transacciones preprogramadas y estandarizadas a través de formularios o aplicaciones (ej. cajeros bancarios, personal de alumnado cargando actas de examen, operadores de reservas). Desconocen la estructura interna de la BD.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-card-title">2. Usuarios Finales Sofisticados</div>
+              <p>Incluyen ingenieros, científicos, analistas de negocio y especialistas en datos que formulan sus propias consultas complejas directamente mediante lenguajes declarativos como SQL o herramientas de análisis (BI), sin necesidad de escribir programas de aplicación tradicionales.</p>
+            </div>
+            <div class="info-card">
+              <div class="info-card-title">3. Programadores de Aplicaciones</div>
+              <p>Profesionales de ingeniería/desarrollo de software que construyen las aplicaciones cliente o servicios backend utilizando lenguajes anfitriones (Java, C#, Python, TypeScript) e integrando llamadas a la BD mediante SQL embebido, APIs (JDBC/ODBC) o mapeadores objeto-relacionales (ORM).</p>
+            </div>
+            <div class="info-card">
+              <div class="info-card-title">4. Diseñadores de Bases de Datos</div>
+              <p>Encargados de identificar los datos que deben almacenarse y elegir las estructuras apropiadas para representarlos. Se dividen en <strong>diseñadores lógicos</strong> (modelado conceptual Entidad-Relación y normalización) y <strong>diseñadores físicos</strong> (selección de índices, particiones y parámetros de almacenamiento).</p>
+            </div>
+          </div>
+
+          <h3>6.2. El Administrador de la Base de Datos (DBA)</h3>
+          <p>
+            En cualquier entorno organizacional donde se comparten datos críticos, debe existir una figura técnica con control centralizado sobre el sistema: el <strong>Administrador de la Base de Datos (DBA — Database Administrator)</strong>. El DBA es el responsable máximo de la custodia técnica, disponibilidad, seguridad y rendimiento del SGBD y de las bases de datos bajo su gestión.
+          </p>
+
+          <!-- Diagrama SVG: Ecosistema de Usuarios de BD y Roles del DBA -->
+          <div class="diagram-box">
+            <svg viewBox="0 0 820 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama del ecosistema de usuarios de bases de datos y responsabilidades centrales del DBA">
+              <defs>
+                <marker id="usr-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+                </marker>
+              </defs>
+              <rect x="5" y="5" width="810" height="300" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+              <!-- Periferia Izquierda: Usuarios Finales -->
+              <rect x="30" y="32" width="220" height="68" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+              <text x="140" y="56" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0f172a">Usuarios Paramétricos</text>
+              <text x="140" y="74" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#475569">Transacciones preprogramadas</text>
+              <text x="140" y="89" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#64748b">(Formularios / Apps)</text>
+
+              <rect x="30" y="205" width="220" height="68" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+              <text x="140" y="229" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0f172a">Usuarios Sofisticados</text>
+              <text x="140" y="247" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#475569">Consultas SQL ad-hoc y BI</text>
+              <text x="140" y="262" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#64748b">(Analistas / Ingenieros)</text>
+
+              <!-- Centro: SGBD + DBA -->
+              <rect x="295" y="45" width="230" height="215" rx="12" fill="#1e3a8a" stroke="#0f172a" stroke-width="2"/>
+              <text x="410" y="74" text-anchor="middle" font-family="sans-serif" font-size="13.5" font-weight="bold" fill="#ffffff">ADMINISTRADOR (DBA)</text>
+              <text x="410" y="92" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#7dd3fc">Gobernanza Técnica del SGBD</text>
+
+              <rect x="315" y="106" width="190" height="28" rx="5" fill="rgba(255,255,255,0.12)"/>
+              <text x="410" y="124" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#e0f2fe">1. Esquema Conceptual y Físico</text>
+
+              <rect x="315" y="140" width="190" height="28" rx="5" fill="rgba(255,255,255,0.12)"/>
+              <text x="410" y="158" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#e0f2fe">2. Seguridad (GRANT / REVOKE)</text>
+
+              <rect x="315" y="174" width="190" height="28" rx="5" fill="rgba(255,255,255,0.12)"/>
+              <text x="410" y="192" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#e0f2fe">3. Tuning e Índices (Rendimiento)</text>
+
+              <rect x="315" y="208" width="190" height="28" rx="5" fill="rgba(255,255,255,0.12)"/>
+              <text x="410" y="226" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#e0f2fe">4. Backup y Recuperación</text>
+
+              <!-- Periferia Derecha: Desarrolladores y Diseñadores -->
+              <rect x="570" y="32" width="220" height="68" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+              <text x="680" y="56" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0f172a">Programadores de Apps</text>
+              <text x="680" y="74" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#475569">Integración Backend / APIs</text>
+              <text x="680" y="89" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#64748b">(SQL Embebido / JDBC / ORM)</text>
+
+              <rect x="570" y="205" width="220" height="68" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+              <text x="680" y="229" text-anchor="middle" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0f172a">Diseñadores de BD</text>
+              <text x="680" y="247" text-anchor="middle" font-family="sans-serif" font-size="10.5" fill="#475569">Modelado E-R y Normalización</text>
+              <text x="680" y="262" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#64748b">(Esquema Lógico y Físico)</text>
+
+              <!-- Conectores -->
+              <line x1="250" y1="75" x2="290" y2="105" stroke="#0284c7" stroke-width="1.8" marker-end="url(#usr-arrow)"/>
+              <line x1="250" y1="230" x2="290" y2="200" stroke="#0284c7" stroke-width="1.8" marker-end="url(#usr-arrow)"/>
+              <line x1="570" y1="75" x2="530" y2="105" stroke="#0284c7" stroke-width="1.8" marker-end="url(#usr-arrow)"/>
+              <line x1="570" y1="230" x2="530" y2="200" stroke="#0284c7" stroke-width="1.8" marker-end="url(#usr-arrow)"/>
+            </svg>
+            <div class="diagram-caption">Figura 6.1: Perfiles de usuarios de un Sistema de Base de Datos y funciones centrales del Administrador de la Base de Datos (DBA).</div>
+          </div>
+
+          <h4>Funciones y Responsabilidades Críticas del DBA:</h4>
+          <ol>
+            <li><strong>Definición del Esquema Conceptual y Físico:</strong> Crea el esquema original de la base de datos ejecutando sentencias LDD y define la estructura interna de almacenamiento y los métodos de acceso (índices B-Tree, Hash, particionamiento) para optimizar el rendimiento.</li>
+            <li><strong>Modificación del Esquema y Organización Física:</strong> Lleva a cabo cambios evolutivos en el esquema lógico o reorganizaciones físicas (reconstrucción de índices, reasignación de tablespaces) conforme crecen los volúmenes de datos o cambian los requisitos organizacionales.</li>
+            <li><strong>Concesión de Autorizaciones y Seguridad:</strong> Administra cuentas de usuario, roles y privilegios granulares (<code class="inline-code">GRANT</code> / <code class="inline-code">REVOKE</code>), asegurando que cada usuario acceda únicamente a las vistas o tablas autorizadas y aplicando cifrado en tránsito y en reposo.</li>
+            <li><strong>Mantenimiento Rutinario y Monitoreo (Tuning):</strong> Supervisa continuamente el uso de CPU, memoria buffer, bloqueos (<em>deadlocks</em>) y tiempos de respuesta de consultas (analizando planes de ejecución con <code class="inline-code">EXPLAIN ANALYZE</code>) para afinar el desempeño del motor.</li>
+            <li><strong>Estrategias de Respaldo y Recuperación (Backup & Disaster Recovery):</strong> Diseña, automatiza y verifica periódicamente las copias de seguridad (completas, incrementales y archivado de logs de transacciones) para garantizar la continuidad operativa ante desastres.</li>
+          </ol>
+
+          <div class="callout warning">
+            <span class="callout-title">Distinción Conceptual: Administrador de Datos (DA) vs. DBA</span>
+            <p>
+              En organizaciones de gran escala se distingue entre el <strong>Administrador de Datos (DA)</strong> —un rol gerencial/estratégico encargado de definir las políticas corporativas de datos, estándares semánticos y propiedad de la información— y el <strong>Administrador de la Base de Datos (DBA)</strong>, quien posee un rol eminentemente técnico encargado de implementar y operar dichas políticas sobre un SGBD específico.
+            </p>
+          </div>
+        </article>
+
+        <!-- ====================================================================
+             SECCIÓN 7: LA INDEPENDENCIA DE LOS DATOS (ARQUITECTURA ANSI/SPARC)
+             ==================================================================== -->
+        <article id="sec-independencia" class="study-section">
+          <div class="section-header">
+            <span class="section-tag">Unidad 07 · Principio Rector</span>
+            <h2>7. La Independencia de los Datos</h2>
+          </div>
+
+          <h3 id="sub-ansi-sparc">7.1. La Arquitectura de Tres Niveles ANSI/SPARC</h3>
+          <p>
+            Uno de los objetivos fundamentales de los sistemas de bases de datos modernos es lograr la <strong>independencia de los datos</strong>: la inmunidad de las aplicaciones de usuario frente a los cambios en la estructura lógica global y en la representación física de almacenamiento. Para formalizar este principio, el comité <strong>ANSI/X3/SPARC</strong> propuso en 1975 una arquitectura estándar dividida en <strong>tres niveles de abstracción</strong>:
+          </p>
+          <ul>
+            <li><strong>Nivel Externo (Nivel de Vistas de Usuario):</strong> Es el nivel más cercano a los usuarios finales. Consiste en múltiples <em>esquemas externos</em> o subvistas; cada uno describe únicamente la porción de la base de datos que interesa a un grupo particular de usuarios, ocultando el resto por seguridad y simplicidad.</li>
+            <li><strong>Nivel Conceptual (Nivel Lógico Comunitario):</strong> Describe <em>qué</em> datos se almacenan en toda la base de datos y qué relaciones existen entre ellos, representando la visión global e integrada de toda la organización (entidades, atributos, tipos de datos y restricciones de integridad), ocultando los detalles físicos.</li>
+            <li><strong>Nivel Interno (Nivel Físico):</strong> Es el nivel más cercano al almacenamiento físico. Describe <em>cómo</em> se almacenan realmente los datos en los dispositivos secundarios: estructuras de archivos, organización de registros, punteros, compresión, cifrado e índices.</li>
+          </ul>
+
+          <!-- Diagrama SVG: Arquitectura ANSI/SPARC e Independencia de Datos -->
+          <div class="diagram-box">
+            <svg viewBox="0 0 820 365" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagrama de la Arquitectura de Tres Niveles ANSI/SPARC e Independencia Lógica y Física">
+              <defs>
+                <marker id="sparc-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+                </marker>
+              </defs>
+              <rect x="5" y="5" width="810" height="355" rx="12" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+
+              <!-- Nivel Externo -->
+              <text x="35" y="45" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0369a1">NIVEL EXTERNO</text>
+              <text x="35" y="61" font-family="sans-serif" font-size="10.5" fill="#64748b">(Vistas de Usuario)</text>
+
+              <rect x="195" y="24" width="175" height="48" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+              <text x="282" y="45" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#0f172a">Vista Externa A</text>
+              <text x="282" y="61" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#334155">Portal Alumnos</text>
+
+              <rect x="395" y="24" width="175" height="48" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+              <text x="482" y="45" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#0f172a">Vista Externa B</text>
+              <text x="482" y="61" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#334155">Gestión Docentes</text>
+
+              <rect x="595" y="24" width="185" height="48" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+              <text x="687" y="45" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#0f172a">Vista Externa C</text>
+              <text x="687" y="61" text-anchor="middle" font-family="sans-serif" font-size="10" fill="#334155">Departamento Contable</text>
+
+              <!-- Correspondencia Externa / Conceptual -> Independencia Lógica -->
+              <line x1="282" y1="74" x2="360" y2="128" stroke="#0284c7" stroke-width="1.8" marker-end="url(#sparc-arrow)" marker-start="url(#sparc-arrow)"/>
+              <line x1="482" y1="74" x2="482" y2="128" stroke="#0284c7" stroke-width="1.8" marker-end="url(#sparc-arrow)" marker-start="url(#sparc-arrow)"/>
+              <line x1="687" y1="74" x2="600" y2="128" stroke="#0284c7" stroke-width="1.8" marker-end="url(#sparc-arrow)" marker-start="url(#sparc-arrow)"/>
+
+              <rect x="525" y="84" width="255" height="32" rx="6" fill="#ecfdf5" stroke="#10b981"/>
+              <text x="652" y="104" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#065f46">INDEPENDENCIA LÓGICA DE DATOS</text>
+
+              <!-- Nivel Conceptual -->
+              <text x="35" y="154" font-family="sans-serif" font-size="12" font-weight="bold" fill="#1e3a8a">NIVEL CONCEPTUAL</text>
+              <text x="35" y="170" font-family="sans-serif" font-size="10.5" fill="#64748b">(Esquema Lógico Global)</text>
+
+              <rect x="195" y="132" width="585" height="54" rx="8" fill="#1e3a8a"/>
+              <text x="487" y="156" text-anchor="middle" font-family="sans-serif" font-size="13" font-weight="bold" fill="#ffffff">ESQUEMA CONCEPTUAL RELACIONAL</text>
+              <text x="487" y="174" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#bae6fd">Tablas globales, relaciones (PK/FK), dominios y restricciones semánticas de toda la organización</text>
+
+              <!-- Correspondencia Conceptual / Interna -> Independencia Física -->
+              <line x1="482" y1="188" x2="482" y2="238" stroke="#0284c7" stroke-width="2" marker-end="url(#sparc-arrow)" marker-start="url(#sparc-arrow)"/>
+
+              <rect x="525" y="197" width="255" height="32" rx="6" fill="#fffbeb" stroke="#f59e0b"/>
+              <text x="652" y="217" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="bold" fill="#92400e">INDEPENDENCIA FÍSICA DE DATOS</text>
+
+              <!-- Nivel Interno -->
+              <text x="35" y="264" font-family="sans-serif" font-size="12" font-weight="bold" fill="#0f172a">NIVEL INTERNO</text>
+              <text x="35" y="280" font-family="sans-serif" font-size="10.5" fill="#64748b">(Esquema Físico)</text>
+
+              <rect x="195" y="242" width="585" height="52" rx="8" fill="#0f172a"/>
+              <text x="487" y="265" text-anchor="middle" font-family="sans-serif" font-size="12.5" font-weight="bold" fill="#38bdf8">ESQUEMA INTERNO DE ALMACENAMIENTO</text>
+              <text x="487" y="283" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#cbd5e1">Estructuras de archivos, índices B+Tree / Hash, bloques de disco, particionamiento y compresión</text>
+
+              <!-- Disco Físico -->
+              <line x1="482" y1="294" x2="482" y2="314" stroke="#64748b" stroke-width="2"/>
+              <rect x="330" y="315" width="315" height="30" rx="15" fill="#e2e8f0" stroke="#94a3b8"/>
+              <text x="487" y="334" text-anchor="middle" font-family="sans-serif" font-size="11.5" font-weight="bold" fill="#1e293b">Base de Datos Física (Discos SSD / NVMe / SAN)</text>
+            </svg>
+            <div class="diagram-caption">Figura 7.1: Arquitectura de tres niveles ANSI/SPARC y correspondencias que habilitan la independencia lógica y física.</div>
+          </div>
+
+          <p>
+            El proceso de transformar peticiones y resultados entre niveles se denomina <strong>correspondencia (mapping)</strong> y es realizado automáticamente por el SGBD. Gracias a estas dos correspondencias surgen los dos tipos de independencia de datos:
+          </p>
+
+          <h3 id="sub-ind-fisica">7.2. Independencia Física de los Datos</h3>
+          <div class="callout warning">
+            <span class="callout-title">Definición de Independencia Física</span>
+            <p>
+              Es la capacidad de <strong>modificar el esquema interno (físico) sin tener que alterar el esquema conceptual</strong> ni, por consiguiente, los esquemas externos o los programas de aplicación.
+            </p>
+          </div>
+          <p>
+            <strong>Ejemplos prácticos:</strong> El DBA puede crear o eliminar índices para acelerar consultas, cambiar la organización de archivos (de secuencial a hash), migrar los archivos de datos de un disco magnético a un arreglo SSD NVMe, particionar una tabla histórica muy grande o activar compresión a nivel de página. Las consultas SQL de las aplicaciones seguirán funcionando exactamente igual sin requerir recompilación ni cambios de código (a lo sumo mejorará su tiempo de respuesta).
+          </p>
+
+          <h3 id="sub-ind-logica">7.3. Independencia Lógica de los Datos</h3>
+          <div class="callout success">
+            <span class="callout-title">Definición de Independencia Lógica</span>
+            <p>
+              Es la capacidad de <strong>modificar el esquema conceptual sin tener que modificar los esquemas externos ni reescribir los programas de aplicación</strong> existentes.
+            </p>
+          </div>
+          <p>
+            <strong>Ejemplos prácticos:</strong> Si la facultad decide agregar nuevos atributos a la tabla <code class="inline-code">ESTUDIANTES</code> (como <code class="inline-code">fecha_nacimiento</code> o <code class="inline-code">grupo_sanguineo</code>), incorporar nuevas entidades al sistema o dividir una tabla en dos mediante normalización, los usuarios y aplicaciones que utilizan vistas externas definidas sobre los atributos anteriores no se ven afectados, ya que el SGBD ajusta la correspondencia entre el nivel conceptual y el externo (por ejemplo, reconstruyendo la vista mediante una reunión <code class="inline-code">JOIN</code>).
+          </p>
+          <p>
+            <em>Nota académica:</em> La <strong>independencia lógica es más difícil de lograr que la independencia física</strong>, debido a que las aplicaciones están fuertemente acopladas a la estructura lógica de los datos a los que acceden.
+          </p>
+        </article>
+
+        <!-- ====================================================================
+             SECCIÓN 8: BIBLIOGRAFÍA RECOMENDADA, PAPERS Y FUENTES CONFIABLES
+             ==================================================================== -->
+        <article id="sec-bibliografia" class="study-section">
+          <div class="section-header">
+            <span class="section-tag">Unidad 08 · Referencias Académicas</span>
+            <h2>8. Bibliografía Recomendada, Papers y Fuentes Confiables</h2>
+          </div>
+
+          <p>
+            Para profundizar en los contenidos de <strong>Base de Datos I</strong> de la <strong>UTN FRVM</strong>, se detallan a continuación los artículos científicos fundacionales, los textos clásicos adoptados en las carreras de Ingeniería en Sistemas de Información y la documentación técnica oficial de referencia:
+          </p>
+
+          <div class="grid-2">
+            <!-- Paper fundacional de Codd -->
+            <div class="bib-card">
+              <div>
+                <div class="bib-type">Paper Fundacional · ACM (1970)</div>
+                <div class="bib-title">"A Relational Model of Data for Large Shared Data Banks"</div>
+                <div class="bib-authors">Edgar F. Codd — Communications of the ACM, Vol. 13, No. 6, pp. 377–387.</div>
+                <p style="font-size:0.88rem;">Artículo histórico donde E. F. Codd introduce formalmente el modelo relacional basado en la teoría matemática de conjuntos y relaciones, sentando las bases de los SGBD modernos.</p>
+              </div>
+              <a href="https://dl.acm.org/doi/10.1145/362384.362685" target="_blank" rel="noopener noreferrer" class="bib-link">Acceder en ACM Digital Library ↗</a>
+            </div>
+
+            <!-- Elmasri & Navathe -->
+            <div class="bib-card">
+              <div>
+                <div class="bib-type">Libro de Texto Clásico · Pearson</div>
+                <div class="bib-title">Fundamentos de Sistemas de Bases de Datos</div>
+                <div class="bib-authors">Ramez Elmasri & Shamkant B. Navathe (7ª Ed.)</div>
+                <p style="font-size:0.88rem;">Referencia central en ingeniería para arquitectura ANSI/SPARC, modelado Entidad-Relación, álgebra relacional, SQL, normalización y procesamiento de transacciones.</p>
+              </div>
+              <a href="https://www.pearson.com/en-us/subject-catalog/p/fundamentals-of-database-systems/P200000003546" target="_blank" rel="noopener noreferrer" class="bib-link">Ficha Editorial Pearson ↗</a>
+            </div>
+
+            <!-- Silberschatz, Korth & Sudarshan -->
+            <div class="bib-card">
+              <div>
+                <div class="bib-type">Libro de Texto Clásico · McGraw-Hill</div>
+                <div class="bib-title">Fundamentos de Bases de Datos (Database System Concepts)</div>
+                <div class="bib-authors">Abraham Silberschatz, Henry F. Korth & S. Sudarshan (7ª Ed.)</div>
+                <p style="font-size:0.88rem;">Aborda con rigor formal lenguajes relacionales, diseño de bases de datos, almacenamiento e indexación, control de concurrencia y arquitecturas distribuidas.</p>
+              </div>
+              <a href="https://www.db-book.com/" target="_blank" rel="noopener noreferrer" class="bib-link">Sitio Oficial de la Obra (db-book.com) ↗</a>
+            </div>
+
+            <!-- C. J. Date -->
+            <div class="bib-card">
+              <div>
+                <div class="bib-type">Tratado Teórico · Pearson</div>
+                <div class="bib-title">Introducción a los Sistemas de Bases de Datos</div>
+                <div class="bib-authors">Christopher J. Date (8ª Ed.)</div>
+                <p style="font-size:0.88rem;">Obra imprescindible para comprender la teoría relacional pura, la integridad de entidad y referencial, vistas e independencia lógica de datos.</p>
+              </div>
+              <a href="https://dl.acm.org/doi/book/10.5555/861613" target="_blank" rel="noopener noreferrer" class="bib-link">Referencia Bibliográfica en ACM ↗</a>
+            </div>
+
+            <!-- Connolly & Begg -->
+            <div class="bib-card">
+              <div>
+                <div class="bib-type">Enfoque de Ingeniería · Pearson</div>
+                <div class="bib-title">Sistemas de Bases de Datos: Un enfoque práctico para diseño, implementación y gestión</div>
+                <div class="bib-authors">Thomas M. Connolly & Carolyn E. Begg</div>
+                <p style="font-size:0.88rem;">Excelente cobertura sobre las funciones del SGBD, el rol del DBA/DA, ciclo de vida del desarrollo de bases de datos y arquitecturas cliente-servidor.</p>
+              </div>
+              <a href="https://www.pearson.com/en-us/subject-catalog/p/database-systems-a-practical-approach-to-design-implementation-and-management/P200000003382" target="_blank" rel="noopener noreferrer" class="bib-link">Ficha Editorial Pearson ↗</a>
+            </div>
+
+            <!-- Portal Institucional UTN FRVM -->
+            <div class="bib-card">
+              <div>
+                <div class="bib-type">Institución Académica</div>
+                <div class="bib-title">UTN — Facultad Regional Villa María (FRVM)</div>
+                <div class="bib-authors">Tecnicatura Universitaria en Programación</div>
+                <p style="font-size:0.88rem;">Portal oficial de la Facultad Regional Villa María de la Universidad Tecnológica Nacional, planes de estudio y recursos institucionales.</p>
+              </div>
+              <a href="https://www.frvm.utn.edu.ar/" target="_blank" rel="noopener noreferrer" class="bib-link">Visitar Sitio Oficial UTN FRVM ↗</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Pie de Página -->
+      <footer>
+        <div class="footer-logo-box">
+          <svg viewBox="0 0 840 130" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="UTN Facultad Regional Villa María">
+            <text x="6" y="102" font-family="'Montserrat', 'Inter', 'Arial Black', sans-serif" font-weight="900" font-size="104" fill="#ffffff" letter-spacing="-2">UTN</text>
+            <rect x="248" y="17" width="96" height="96" fill="#f5a623"/>
+            <g stroke="#ffffff" stroke-width="9.5" stroke-linecap="butt" fill="none">
+              <line x1="296" y1="30" x2="296" y2="100"/>
+              <line x1="262" y1="65" x2="330" y2="65"/>
+              <path d="M 270 31 A 26 26 0 0 0 322 31"/>
+              <path d="M 270 99 A 26 26 0 0 1 322 99"/>
+            </g>
+            <text x="364" y="59" font-family="'Montserrat', 'Inter', 'Arial', sans-serif" font-weight="800" font-size="37" fill="#ffffff" letter-spacing="0.5">FACULTAD REGIONAL</text>
+            <text x="364" y="103" font-family="'Montserrat', 'Inter', 'Arial', sans-serif" font-weight="800" font-size="37" fill="#ffffff" letter-spacing="0.5">VILLA MARÍA</text>
+          </svg>
+        </div>
+        <p><strong>Base de Datos I — Tecnicatura Universitaria en Programación</strong></p>
+        <p>Universidad Tecnológica Nacional · Facultad Regional Villa María (UTN FRVM)</p>
+        <p style="margin-top:0.5rem; font-size:0.8rem;">Material de síntesis conceptual sobre Sistemas de Bases de Datos Relacionales.</p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Botón Flotante Volver Arriba -->
+  <a href="#top" class="back-to-top" id="backToTop" title="Volver al inicio" aria-label="Volver al inicio">↑</a>
+
+  <!-- Script ligero para navegación móvil y resaltado de sección activa -->
+  <script>
+    (function () {
+      const menuToggle = document.getElementById('menuToggle');
+      const sidebar = document.getElementById('sidebar');
+      const backToTop = document.getElementById('backToTop');
+      const navLinks = document.querySelectorAll('.nav-link');
+      const sections = document.querySelectorAll('.study-section');
+
+      // Alternar menú lateral en dispositivos móviles
+      if (menuToggle && sidebar) {
+        menuToggle.addEventListener('click', function () {
+          sidebar.classList.toggle('open');
+        });
+
+        // Cerrar menú al hacer clic en un enlace en pantallas pequeñas
+        sidebar.querySelectorAll('a').forEach(function (link) {
+          link.addEventListener('click', function () {
+            if (window.innerWidth <= 960) {
+              sidebar.classList.remove('open');
+            }
+          });
+        });
+      }
+
+      // Resaltado activo en el índice y visibilidad del botón "Volver arriba"
+      function onScroll() {
+        const scrollPos = window.scrollY || document.documentElement.scrollTop;
+
+        if (scrollPos > 400) {
+          backToTop.classList.add('visible');
+        } else {
+          backToTop.classList.remove('visible');
+        }
+
+        let currentId = '';
+        sections.forEach(function (section) {
+          const sectionTop = section.offsetTop - 130;
+          if (scrollPos >= sectionTop) {
+            currentId = section.getAttribute('id');
+          }
+        });
+
+        if (currentId) {
+          navLinks.forEach(function (link) {
+            link.classList.remove('active');
+            if (link.getAttribute('href') === '#' + currentId) {
+              link.classList.add('active');
+            }
+          });
+        }
+      }
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    })();
+  </script>
+</body>
+</html>
